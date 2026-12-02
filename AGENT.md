@@ -106,7 +106,9 @@ entries are stored locally in the current browser.
   and is sent only with chat requests. Requests require the server-side access
   code, are limited to 2,000 characters, and call OpenRouter's Responses API
   with `store: false`. Neither the prompt nor reply is persisted by this site.
-  The coach does not check live listings or write complete essays/emails.
+  The coach responds conversationally in short prose paragraphs, does not check
+  live listings, and gives essay/reflection feedback rather than writing them.
+  It may draft an outreach-email template with fill-in placeholders.
 - **Resume Review:** Accepts text-based PDFs up to 8 MB and 30 pages and
   extracts at most 15,000 characters in the browser. The browser redacts
   detected email addresses, phone numbers, and street addresses. Extracted
@@ -122,26 +124,17 @@ entries are stored locally in the current browser.
   and logs the count. If all suggestions are dropped, the browser may show one
   reflection prompt anchored to an exact service-related excerpt from the
   resume. Resume generation caps output and has an explicit timeout message.
-  The browser displays up to three suggestions. Requests are limited to
-  15,000 characters.
+  The browser displays up to three suggestions. The summary is validated as a
+  3-4 sentence paragraph; each suggestion has a 2-4 sentence `feedback`
+  paragraph and one reflection question. The AI never provides resume bullets
+  or replacement wording. Requests are limited to 15,000 characters.
   The on-device service-log comparison is labeled self-reported. Feedback is
   volunteer-specific and addressed to the student as "you" rather than by
-  name. It excludes a separate strengths section, asks students to improve
-  their own writing, and includes an example bullet with each suggestion.
-  PDF text is grouped into lines before analysis and displayed with line breaks
-  preserved. If no grounded example can be produced, the generic fallback is
-  not shown as an example; relevant nearby organization/activity details from
-  the local service log may be displayed as self-reported context instead.
+  name. It excludes a separate strengths section and coaches students to
+  improve their own writing without generating resume wording. PDF text is
+  grouped into lines before analysis and displayed with line breaks preserved.
   Service-log details remain in the browser and are never sent for resume
   review.
-  Example bullets are prompted to improve and rephrase the quoted line.
-  The model is asked to add relevant supporting details from elsewhere in the
-  resume. Copied, missing, or unsupported examples trigger one retry;
-  substantive words are checked against the full resume with a small set of
-  explicit verb-form/synonym matches. Still-unsupported examples use a
-  nearby related volunteer role plus activity when supported, otherwise a
-  detail-needed prompt instead of repeating the quote. Students are told to
-  verify details before adapting them. No score is shown.
   **Talk this through** preloads the current feedback into the existing chat;
   the student chooses whether to submit it.
 - The PDF.js library and worker are loaded from cdnjs, so the browser needs

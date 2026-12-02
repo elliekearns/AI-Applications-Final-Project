@@ -98,9 +98,11 @@ Requests require the server-side access code; chat input is limited to 2,000
 characters. Chat history stays in page memory. Profile selections and private
 service-log entries are excluded unless the student explicitly selects the
 per-reply option. The coach uses the curated catalog and optional shared
-context, links to official sources, avoids claiming live openings, and coaches
-rather than writing complete essays or emails. Functions do not log or persist
-request content and request stateless responses (`store: false`).
+context, links to official sources, avoids claiming live openings, and
+responds in conversational short paragraphs. It gives essay/reflection
+feedback rather than writing them, and may provide outreach-email templates
+with fill-in placeholders. Functions do not log or persist request content
+and request stateless responses (`store: false`).
 
 ### Resume scanner
 
@@ -112,27 +114,21 @@ is not shown for manual review; it is sent to OpenRouter only after the student
 enters the access code and chooses **Get feedback**. If fewer than 200 characters are extracted,
 the page asks for a text-based PDF or pasted text. The PDF and service log are
 not sent, and resume text/results are not stored. The model returns a brief
-summary and up to three suggestions that quote the submitted text, include
-reflection questions, and provide example bullets that improve and rephrase the
-quoted lines using facts in the resume. Substantive words are checked against
-the full resume with a small set of explicit verb-form/synonym matches;
-copied, missing, or unsupported examples trigger one retry that asks the model
-to add relevant facts from elsewhere in the resume. Still-unsupported examples
-combine a nearby related volunteer role and activity when supported; when no
-safe substantive example is possible, the page asks for more verified detail
-instead of repeating the quote. Students are asked to verify each example
-before adapting it.
-Strengths remain in the JSON
-response but are not displayed. The serverless function requests strict JSON
-schema output from the Responses API, validates it, and retries once if it is malformed, empty, has no suggestion
-quote found in the resume, or uses third-person phrasing. A structurally valid
-second response is returned even if its quotes still fail validation. The
-browser validates quotes and logs how many suggestions it drops; if all are
-dropped, it can show a reflection prompt anchored to an exact service-related
-resume excerpt. Service-log comparison is done on-device and labeled
-self-reported. **Talk this through** preloads the summary and suggestions into
-the existing chat; the student chooses whether to send
-them. PDF.js is fetched from cdnjs; resume contents are not sent to that CDN.
+summary of 3-4 sentences and up to three suggestions that quote the submitted
+text, include a 2-4 sentence feedback paragraph, and end with one reflection
+question. The explanation notes what the line communicates well, what
+information is missing or unclear, and why that matters to readers such as
+coaches, employers, or admissions staff. The AI never writes or rewrites
+resume bullets or sentences. Strengths remain in the JSON response but are not
+displayed. The serverless function requests strict JSON-schema output from the
+Responses API, validates sentence counts, question shape, and quote presence,
+and retries once when needed. The browser validates quotes and logs how many
+suggestions it drops; if all are dropped, it can show a reflection prompt
+anchored to an exact service-related resume excerpt. Service-log comparison is
+done on-device and labeled self-reported. **Talk this through** preloads the
+summary and suggestions into the existing chat; the student chooses whether to
+send them. PDF.js is fetched from cdnjs; resume contents are not sent to that
+CDN.
 
 ### AI plain-language opportunity summaries (future)
 

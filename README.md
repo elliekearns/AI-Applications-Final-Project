@@ -54,8 +54,12 @@ functions.
   `store: false`; content is sent to OpenRouter and its selected model provider
   to generate the response.
 - Resume feedback uses structured JSON, checks quoted text against the
-  submitted resume, and returns at most three suggestions. Example bullets are
-  limited to facts present in the resume; verify details before adapting them.
+  submitted resume, and returns at most three suggestions. The summary is a
+  3-4 sentence paragraph; each suggestion has a 2-4 sentence explanation and
+  one reflection question. The AI does not write or rewrite resume text.
 - Chat history stays in the current page and is only sent as context with a
   chat request. Service-log/profile details are included only when the user
   explicitly checks the context option.
+- Chat responses are prompted as concise, conversational paragraphs. The coach
+  may provide outreach-email templates with fill-in placeholders, but it does
+  not write or rewrite essays or reflections.

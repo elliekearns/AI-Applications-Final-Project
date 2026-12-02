@@ -1108,12 +1108,6 @@
         white-space: pre-wrap;
       }
 
-      .resume-example-bullet {
-        padding-left: 10px;
-        border-left: 3px solid #e3c88e;
-        color: var(--ink) !important;
-      }
-
       .resume-feedback-footer {
         margin: 0;
         color: var(--muted);
@@ -1517,7 +1511,7 @@
               </a>
               <a class="welcome-resource" href="#concierge" data-page-link="concierge">
                 <h3>Service Coach</h3>
-                <p>Ask about listed opportunities or get reflection prompts. Local AI is used when available.</p>
+                <p>Ask about listed opportunities, get reflection feedback, or request an outreach-email template.</p>
                 <span class="welcome-resource-action">Talk to the coach →</span>
               </a>
               <a class="welcome-resource" href="#resume-review" data-page-link="resume-review">
@@ -1833,7 +1827,7 @@
               <button class="assistant-example" type="button" data-assistant-prompt="What should I ask an organization before I sign up?">Questions before signing up</button>
             </div>
             <div class="assistant-transcript" id="assistant-transcript" role="log" aria-live="polite" aria-relevant="additions text">
-              <div class="assistant-message" data-role="assistant">Hi! I can help you explore the opportunities listed on this site or think through your own service experiences. I will not write or rewrite resume text, essays, or emails for you.</div>
+              <div class="assistant-message" data-role="assistant">Hi! I can help you explore the opportunities listed on this site or think through your own service experiences. I give feedback rather than writing essays or resume text, and I can help with an outreach-email template using placeholders.</div>
             </div>
             <form class="assistant-form" id="assistant-form">
               <label class="sr-only" for="assistant-question">Your question</label>
@@ -2937,6 +2931,21 @@
         assistantTranscript.scrollTop = assistantTranscript.scrollHeight;
       }
 
+      async function readApiResponse(response) {
+        const contentType = response.headers.get("content-type") || "";
+        if (!/\bjson\b/i.test(contentType)) {
+          if (response.status === 403) {
+            throw new Error("The AI API request was blocked (HTTP 403). If you're running locally, open the URL from `npx vercel dev`. If deployed, check Vercel's deployment protection settings.");
+          }
+          throw new Error(`The AI API returned a non-JSON response (HTTP ${response.status}). If you're running locally, start the site with \`npx vercel dev\` so its API functions are available.`);
+        }
+        try {
+          return await response.json();
+        } catch {
+          throw new Error("The AI API returned invalid JSON. Please try again; if this keeps happening, check the API deployment.");
+        }
+      }
+
       function findChatSources(answer) {
         const lowerAnswer = answer.toLocaleLowerCase();
         const foundOrganizations = new Set();
@@ -3009,7 +3018,7 @@
               ...(includeContext ? { profile, serviceLog } : {})
             })
           });
-          const result = await response.json();
+          const result = await readApiResponse(response);
           if (!response.ok || typeof result.answer !== "string") {
             throw new Error(result.error || "The AI service could not answer.");
           }
@@ -3035,7 +3044,7 @@
         const welcome = document.createElement("div");
         welcome.className = "assistant-message";
         welcome.dataset.role = "assistant";
-        welcome.textContent = "Hi! I can help you explore the opportunities listed on this site or think through your own service experiences. I will not write or rewrite resume text, essays, or emails for you.";
+        welcome.textContent = "Hi! I can help you explore the opportunities listed on this site or think through your own service experiences. I give feedback rather than writing essays or resume text, and I can help with an outreach-email template using placeholders.";
         assistantTranscript.replaceChildren(welcome);
         assistantFormStatus.textContent = "Conversation cleared from this page.";
         assistantQuestion.value = "";
@@ -3070,9 +3079,8 @@
         const sourceFallback = sourceQuote
           ? {
               resume_quote: sourceQuote,
-              issue: "Your line identifies a service experience, and you can make your contribution clearer by adding detail about your role.",
-              reflection_question: "What did you personally do, whom did you help, and how much time did you contribute?",
-              example_bullet: "More detail needed: Add only specific details you can verify."
+              feedback: "Your line identifies a service experience, but it does not yet show your specific actions, the people you served, or the time involved. These details help coaches, employers, and admissions readers understand your role and commitment.",
+              reflection_question: "What specific actions did you take, whom did you serve, and what details can you verify?"
             }
           : null;
         return {
@@ -3080,49 +3088,6 @@
           suggestions: sourceFallback ? [sourceFallback] : suggestions,
           usedSourceFallback: Boolean(sourceFallback)
         };
-      }
-
-      function findRelatedServiceLogDetails(suggestion, resumeText) {
-        const normalizedResume = normalizeResumeText(resumeText);
-        const normalizedQuote = normalizeResumeText(suggestion.resume_quote);
-        const quoteStart = normalizedResume.indexOf(normalizedQuote);
-        if (quoteStart < 0 || !normalizedQuote) {
-          return [];
-        }
-        const contextStart = Math.max(0, quoteStart - 500);
-        const contextEnd = quoteStart + normalizedQuote.length + 500;
-        const nearbyResume = normalizedResume.slice(contextStart, contextEnd);
-        const detailsByOrganization = new Map();
-        for (const entry of journalEntries) {
-          const organization = entry.organization.trim();
-          const normalizedOrganization = normalizeResumeText(organization);
-          if (!normalizedOrganization || !nearbyResume.includes(normalizedOrganization)) {
-            continue;
-          }
-          const current = detailsByOrganization.get(normalizedOrganization) || {
-            organization,
-            activities: new Set(),
-            dates: new Set(),
-            notes: new Set(),
-            hours: 0
-          };
-          current.activities.add(entry.activity.trim());
-          if (entry.date) {
-            current.dates.add(entry.date);
-          }
-          if (entry.notes.trim()) {
-            current.notes.add(entry.notes.trim());
-          }
-          current.hours += entry.hours;
-          detailsByOrganization.set(normalizedOrganization, current);
-        }
-        return [...detailsByOrganization.values()].map(({ organization, activities, dates, notes, hours }) => ({
-          organization,
-          activities: [...activities],
-          dates: [...dates].sort(),
-          notes: [...notes].slice(0, 3),
-          hours
-        }));
       }
 
       function findServiceResumeQuote(resumeText) {
@@ -3193,28 +3158,11 @@
         const suggestionCards = review.suggestions.slice(0, 3).map((suggestion) => {
           const card = document.createElement("article");
           card.className = "resume-suggestion-card";
-          const needsMoreDetail = suggestion.example_bullet.startsWith("More detail needed:");
           const fields = [
             ["Your line:", suggestion.resume_quote, "resume-suggestion-quote"],
-            ["What's missing:", suggestion.issue, ""],
-            ["Ask yourself:", suggestion.reflection_question, ""]
+            ["Feedback:", suggestion.feedback, ""],
+            ["Reflection question:", suggestion.reflection_question, ""]
           ];
-          if (!needsMoreDetail) {
-            fields.push(["Example to adapt:", `• ${suggestion.example_bullet}`, "resume-example-bullet"]);
-          } else {
-            const loggedDetails = findRelatedServiceLogDetails(suggestion, resumeText);
-            for (const { organization, activities, dates, notes, hours } of loggedDetails) {
-              const dateRange = dates.length
-                ? `; logged ${dates.length === 1 ? "on" : "between"} ${dates[0]}${dates.length > 1 ? ` and ${dates.at(-1)}` : ""}`
-                : "";
-              const noteText = notes.length ? `; your notes: ${notes.join(" | ")}` : "";
-              fields.push([
-                "From your service log (self-reported):",
-                `${organization}: ${activities.join("; ")}; ${formatHours(hours)} logged ${hours === 1 ? "hour" : "hours"}${dateRange}${noteText}. If accurate, consider whether these details belong in your own wording.`,
-                "resume-example-bullet"
-              ]);
-            }
-          }
           for (const [label, value, extraClass] of fields) {
             const heading = document.createElement("strong");
             heading.textContent = label;
@@ -3250,15 +3198,12 @@
         const suggestionContext = currentResumeFeedback.suggestions.map((suggestion) =>
           [
             `Your line: ${suggestion.resume_quote}`,
-            `What's missing: ${suggestion.issue}`,
-            `Ask yourself: ${suggestion.reflection_question}`,
-            suggestion.example_bullet.startsWith("More detail needed:")
-              ? ""
-              : `Example to adapt: ${suggestion.example_bullet}`
+            `Feedback: ${suggestion.feedback}`,
+            `Reflection question: ${suggestion.reflection_question}`
           ].filter(Boolean).join("\n")
         );
         assistantQuestion.value = [
-          "Help me think through this feedback on the volunteering/service part of my resume. Ask reflection questions and do not write or rewrite resume text.",
+          "Help me think through this feedback on the volunteering/service part of my resume. Discuss it conversationally in short paragraphs; do not write or rewrite resume text.",
           `Summary: ${currentResumeFeedback.summary}`,
           ...suggestionContext
         ].filter(Boolean).join("\n\n").slice(0, 2000);
@@ -3430,7 +3375,7 @@
             cache: "no-store",
             body: JSON.stringify({ accessCode: aiAccessCode, resumeText })
           });
-          const result = await response.json();
+          const result = await readApiResponse(response);
           if (!response.ok || !result.review) {
             throw new Error(result.error || "The AI service could not provide feedback. Please try again.");
           }

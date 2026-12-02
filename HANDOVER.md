@@ -44,8 +44,10 @@ source link, and travel checks tailored to selected options.
 ## Service Coach and Resume Review
 
 The Service Coach grounds recommendations in the site's curated opportunity
-catalog and links to official organization sources. It does not check live
-openings and coaches reflection rather than writing complete essays or emails.
+catalog and links to official organization sources. It responds in short
+conversational prose, does not check live openings, and gives essay/reflection
+feedback instead of writing them. It can provide outreach-email templates with
+fill-in placeholders.
 Chat history is held only in page memory. Profile details and service-log
 entries are excluded unless the student selects the per-reply option.
 
@@ -64,37 +66,24 @@ asks them to use a text-based PDF or paste resume text. Only redacted text is
 sent after the student provides the access code; neither the PDF nor
 service-log data is sent, and resume text is not stored by this site.
 
-The model returns a summary and up to three volunteer-focused suggestions,
-each with an exact quote, feedback, a reflection question, and an example
-resume bullet. Example bullets are prompted to improve and rephrase the quoted
-line rather than repeat it, and to add relevant actions, audience, frequency,
-duration, or scale stated elsewhere in the resume. If an example is copied,
-missing, or uses unsupported substantive words, the server retries once with
-that feedback. Substantive words are checked against the full resume with a
-small set of explicit verb-form/synonym matches; any still-unsupported or
-missing example combines a nearby related volunteer role with the activity
-when the resume supports it. If no safe substantive example can be formed, the
-page asks the student to add verifiable detail rather than repeating the quote.
+The model returns a 3-4 sentence summary and up to three volunteer-focused
+suggestions, each with an exact quote, a 2-4 sentence feedback paragraph, and
+one reflection question. Feedback explains what the line communicates well,
+what detail is missing or unclear, and why that matters to a coach, employer,
+or admissions reader. The AI never writes or rewrites resume bullets or
+sentences. The server requests strict JSON-schema output, validates sentence
+counts and question shape, and retries once for malformed output, invalid
+formatting, unmatched resume quotes, or third-person phrasing. The browser
+checks each quote against the submitted text (case/whitespace-insensitive),
+logs the number of dropped suggestions, and can show a reflection prompt
+anchored to an exact service-related excerpt if all suggestions are dropped.
 PDF text is grouped into lines before analysis and the quoted resume line keeps
-its line breaks in the feedback card. If an example is unavailable, the generic
-fallback is not displayed as an example; relevant nearby organization/activity
-details from the local service log can be shown as self-reported context. Service
-log details remain browser-only and are not sent for resume review.
-Strengths remain in the JSON response but are not displayed. Students are asked to verify each example
-before adapting it. The server requests strict JSON-schema output, safely
-validates it, caps generated output, and reports timeouts clearly. It retries
-once for malformed output, missing suggestions, unmatched resume quotes, or
-third-person phrasing. A structurally valid second response is returned even
-if its quotes still fail validation. The browser checks each quote against the
-submitted text (case/whitespace-insensitive), logs the number of dropped
-suggestions, and can show a reflection prompt anchored to an exact
-service-related excerpt if all suggestions are dropped. The service-log
-comparison runs only in the browser and labels stored hours self-reported.
-**Talk this through** opens the existing coach with the summary and suggestions
-prefilled; it does not send that message until the student submits it. Feedback
-is prompted to address the student as "you" instead of using their name. The
-prompt prohibits unsupported facts in example bullets; students are reminded
-to verify details. The UI has no score or separate strengths section.
+its line breaks in the feedback card. The service-log comparison runs only in
+the browser and labels stored hours self-reported. **Talk this through** opens
+the existing coach with the summary and suggestions prefilled; it does not send
+that message until the student submits it. Feedback addresses the student as
+"you" instead of using their name. The UI has no score or separate strengths
+section.
 
 PDF.js is loaded from cdnjs, so resume extraction requires internet access for
 the library, but the resume file/text is not sent to cdnjs. The map also uses
