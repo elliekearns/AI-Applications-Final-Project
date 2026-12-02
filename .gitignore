@@ -37,3 +37,4 @@ id_ed25519*
 # Cloud service-account credentials
 service-account*.json
 credentials.json
+.vercel
