@@ -1,0 +1,3719 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Next Play New Haven — Find your way to give back</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    >
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1f3534;
+        --muted: #647773;
+        --paper: #fff;
+        --canvas: #f5f7f4;
+        --line: #e0e8e4;
+        --green: #176b58;
+        --green-dark: #10513f;
+        --green-soft: #e7f2ed;
+        --orange: #e78b45;
+        --shadow: 0 16px 44px rgb(34 65 54 / 8%);
+        font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse at 86% 0%, #e8f0db 0, transparent 25rem),
+          var(--canvas);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible + label {
+        outline: 3px solid #d27d35;
+        outline-offset: 3px;
+      }
+
+      .page-shell {
+        width: min(1600px, calc(100% - 48px));
+        margin: 0 auto;
+      }
+
+      .app-layout {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 32px;
+        align-items: start;
+      }
+
+      .site-nav {
+        position: sticky;
+        top: 18px;
+        display: grid;
+        gap: 5px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgb(255 255 255 / 78%);
+      }
+
+      .site-nav a {
+        display: flex;
+        min-height: 42px;
+        align-items: center;
+        gap: 9px;
+        padding: 0 11px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        color: #536661;
+        font-size: 12px;
+        font-weight: 750;
+        text-decoration: none;
+      }
+
+      .site-nav a[aria-current="page"] {
+        border-color: #cfe0d6;
+        color: var(--green-dark);
+        background: var(--green-soft);
+      }
+
+      .app-content {
+        min-width: 0;
+      }
+
+      .topbar {
+        display: flex;
+        min-height: 78px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        color: var(--ink);
+        font-size: 18px;
+        font-weight: 850;
+        letter-spacing: -0.04em;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 37px;
+        height: 37px;
+        place-items: center;
+        border-radius: 12px;
+        color: white;
+        background: var(--green);
+        font-size: 20px;
+      }
+
+      .privacy-note {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .nav-count {
+        display: inline-grid;
+        min-width: 20px;
+        height: 20px;
+        place-items: center;
+        padding: 0 5px;
+        border-radius: 10px;
+        color: var(--green-dark);
+        background: #fff;
+        font-size: 10px;
+      }
+
+      .page-view[hidden] {
+        display: none;
+      }
+
+      .eyebrow {
+        margin: 0 0 11px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 850;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      .welcome-page {
+        padding: 18px 0 48px;
+      }
+
+      .welcome-hero {
+        overflow: hidden;
+        margin-bottom: 28px;
+        padding: clamp(30px, 5vw, 64px);
+        border-radius: 24px;
+        color: #fff;
+        background:
+          radial-gradient(ellipse at 86% 16%, rgb(231 139 69 / 42%) 0, transparent 19rem),
+          linear-gradient(120deg, #123f38, #176b58 72%, #25806a);
+      }
+
+      .welcome-hero .eyebrow {
+        color: #c3e2d0;
+      }
+
+      .welcome-hero h1 {
+        max-width: 1100px;
+        margin: 0 0 15px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(36px, 4.5vw, 58px);
+        font-weight: 500;
+        letter-spacing: -0.05em;
+        line-height: 1.05;
+      }
+
+      .welcome-hero p:not(.eyebrow) {
+        max-width: 720px;
+        margin: 0 0 22px;
+        color: rgb(255 255 255 / 86%);
+        font-size: 16px;
+        line-height: 1.65;
+      }
+
+      .welcome-cta {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        padding: 0 15px;
+        border-radius: 11px;
+        color: var(--green-dark);
+        background: #fff;
+        font-size: 12px;
+        font-weight: 850;
+        text-decoration: none;
+      }
+
+      .welcome-section-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 8px 20px;
+        margin: 0 0 14px;
+      }
+
+      .welcome-section-heading h2 {
+        margin: 0 0 4px;
+        font-size: 21px;
+        letter-spacing: -0.03em;
+      }
+
+      .welcome-section-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .welcome-resource-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
+      }
+
+      .welcome-resource {
+        display: flex;
+        min-height: 190px;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 19px;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        color: var(--ink);
+        background: #fff;
+        box-shadow: 0 8px 24px rgb(34 65 54 / 5%);
+        text-decoration: none;
+        transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+      }
+
+      .welcome-resource:hover {
+        transform: translateY(-2px);
+        border-color: #b7d1c2;
+        box-shadow: var(--shadow);
+      }
+
+      .welcome-resource h3 {
+        margin: 0 0 6px;
+        font-size: 14px;
+        letter-spacing: -0.02em;
+      }
+
+      .welcome-resource p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .welcome-resource-action {
+        margin-top: auto;
+        color: var(--green-dark);
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .welcome-resource-note {
+        margin: 17px 0 0;
+        padding: 13px 15px;
+        border-radius: 12px;
+        color: #596b65;
+        background: #edf3ee;
+        font-size: 11px;
+        line-height: 1.55;
+      }
+
+      .map-section {
+        margin-bottom: 22px;
+        padding: 22px;
+      }
+
+      .map-heading {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 15px;
+      }
+
+      .map-heading h2 {
+        margin: 2px 0 4px;
+        font-size: 19px;
+      }
+
+      .map-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      #organization-map {
+        width: 100%;
+        height: 390px;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background: #e7eee8;
+      }
+
+      .map-locations {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .map-location {
+        display: flex;
+        min-height: 52px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 9px;
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        color: var(--ink);
+        background: #fff;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .map-location:hover {
+        border-color: #9cbeaa;
+        background: #fbfdf9;
+      }
+
+      .map-location strong,
+      .map-location small {
+        display: block;
+      }
+
+      .map-location strong {
+        margin-bottom: 3px;
+        font-size: 11px;
+      }
+
+      .map-location small {
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .map-location > span:last-child {
+        flex: 0 0 auto;
+        color: var(--green);
+        font-size: 17px;
+      }
+
+      .map-note {
+        margin: 11px 0 0;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.5;
+      }
+
+      .map-note a {
+        color: var(--green-dark);
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 22px;
+        align-items: start;
+        padding-bottom: 48px;
+      }
+
+      .panel {
+        border: 1px solid rgb(222 232 227 / 95%);
+        border-radius: 22px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+      }
+
+      .form-panel {
+        padding: 25px;
+      }
+
+      .panel-heading {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 24px;
+      }
+
+      .panel-heading h2 {
+        margin: 2px 0 4px;
+        font-size: 19px;
+        letter-spacing: -0.03em;
+      }
+
+      .panel-heading p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      fieldset {
+        min-width: 0;
+        margin: 0 0 22px;
+        padding: 0;
+        border: 0;
+      }
+
+      legend {
+        width: 100%;
+        margin-bottom: 10px;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .legend-help {
+        margin-left: 4px;
+        color: #84928d;
+        font-size: 11px;
+        font-weight: 500;
+      }
+
+      .interest-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .interest-option,
+      .day-option,
+      .time-option,
+      .travel-option {
+        position: relative;
+      }
+
+      .interest-option input,
+      .day-option input,
+      .time-option input,
+      .travel-option input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+
+      .interest-option label,
+      .day-option label,
+      .time-option label,
+      .travel-option label {
+        display: flex;
+        min-height: 42px;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: #405652;
+        background: #fff;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.25;
+      }
+
+      .interest-option label::before,
+      .day-option label::before,
+      .time-option label::before,
+      .travel-option label::before {
+        display: grid;
+        flex: 0 0 16px;
+        width: 16px;
+        height: 16px;
+        place-items: center;
+        border: 1px solid #c6d3ce;
+        border-radius: 5px;
+        content: "";
+      }
+
+      .interest-option input:checked + label,
+      .day-option input:checked + label,
+      .time-option input:checked + label,
+      .travel-option input:checked + label {
+        border-color: var(--green);
+        color: var(--green-dark);
+        background: #f0f7f3;
+      }
+
+      .interest-option input:checked + label::before,
+      .day-option input:checked + label::before,
+      .time-option input:checked + label::before,
+      .travel-option input:checked + label::before {
+        border-color: var(--green);
+        color: #fff;
+        background: var(--green);
+        content: "";
+      }
+
+      .day-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .day-option label {
+        min-height: 38px;
+        justify-content: center;
+        padding: 7px 2px;
+        font-size: 11px;
+      }
+
+      .day-option label::before {
+        display: none;
+      }
+
+      .time-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .time-option label {
+        min-height: 38px;
+        font-size: 11px;
+      }
+
+      .travel-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .travel-option label {
+        min-height: 38px;
+      }
+
+      .primary-button {
+        display: inline-flex;
+        width: 100%;
+        min-height: 49px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 13px;
+        color: #fff;
+        background: var(--green);
+        cursor: pointer;
+        font-weight: 800;
+        transition: background 150ms ease, transform 150ms ease;
+      }
+
+      .primary-button:hover {
+        transform: translateY(-1px);
+        background: var(--green-dark);
+      }
+
+      .privacy-detail {
+        margin: 10px 0 0;
+        color: #85928d;
+        font-size: 11px;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      .results-panel {
+        min-height: 430px;
+        padding: 25px;
+      }
+
+      .results-heading {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 19px;
+      }
+
+      .results-heading h2 {
+        margin: 2px 0 4px;
+        font-size: 20px;
+        letter-spacing: -0.03em;
+      }
+
+      .results-heading p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .saved-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 15px;
+      }
+
+      .saved-button,
+      .clear-saved-button,
+      .bookmark-button {
+        display: inline-flex;
+        min-height: 35px;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--ink);
+        background: #fff;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 750;
+      }
+
+      .saved-button[aria-pressed="true"],
+      .bookmark-button[aria-pressed="true"] {
+        border-color: var(--green);
+        color: var(--green-dark);
+        background: var(--green-soft);
+      }
+
+      .clear-saved-button {
+        color: #7d514b;
+      }
+
+      .saved-status {
+        min-height: 17px;
+        margin: -7px 0 12px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .journal-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        gap: 20px;
+        align-items: start;
+        padding-bottom: 48px;
+      }
+
+      .journal-panel {
+        padding: 23px;
+      }
+
+      .journal-form {
+        display: grid;
+        gap: 14px;
+      }
+
+      .journal-field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .journal-field[hidden] {
+        display: none;
+      }
+
+      .journal-field label {
+        color: #405652;
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      .journal-field input,
+      .journal-field select,
+      .journal-field textarea {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 11px;
+        border: 1px solid #d5e0da;
+        border-radius: 10px;
+        color: var(--ink);
+        background: #fff;
+        font: inherit;
+        font-size: 13px;
+      }
+
+      .journal-field textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      .journal-field input:focus,
+      .journal-field select:focus,
+      .journal-field textarea:focus {
+        border-color: var(--green);
+      }
+
+      .journal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .journal-submit {
+        min-height: 40px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 10px;
+        color: #fff;
+        background: var(--green);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .journal-cancel,
+      .journal-entry-action,
+      .log-experience-button {
+        min-height: 36px;
+        padding: 0 10px;
+        border: 1px solid #bfd4ca;
+        border-radius: 10px;
+        color: var(--green-dark);
+        background: #fff;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 750;
+      }
+
+      .journal-cancel[hidden] {
+        display: none;
+      }
+
+      .journal-notice {
+        margin: 0 0 15px;
+        padding: 11px 12px;
+        border-radius: 10px;
+        color: #596b65;
+        background: #f3f7f3;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .journal-summary {
+        margin: -5px 0 16px;
+        color: var(--green-dark);
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      .journal-entries {
+        display: grid;
+        gap: 10px;
+      }
+
+      .journal-entry {
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: #fff;
+      }
+
+      .journal-entry h3 {
+        margin: 0 0 4px;
+        font-size: 14px;
+      }
+
+      .journal-entry-title,
+      .journal-entry-meta,
+      .journal-entry-notes {
+        margin: 0 0 7px;
+        color: #5b6d68;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .journal-entry-notes {
+        white-space: pre-wrap;
+      }
+
+      .journal-entry-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 10px;
+      }
+
+      .journal-delete {
+        border-color: #e6d3d0;
+        color: #854c45;
+      }
+
+      .journal-status {
+        min-height: 17px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .assistant-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        padding-bottom: 48px;
+      }
+
+      .assistant-panel {
+        padding: 23px;
+      }
+
+      .assistant-status {
+        display: inline-flex;
+        min-height: 28px;
+        align-items: center;
+        margin: 0 0 12px;
+        padding: 4px 9px;
+        border-radius: 20px;
+        color: #536661;
+        background: #f1f4f1;
+        font-size: 10px;
+        font-weight: 750;
+      }
+
+      .assistant-status[data-ready="true"] {
+        color: var(--green-dark);
+        background: var(--green-soft);
+      }
+
+      .assistant-toolbar,
+      .assistant-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .assistant-toolbar {
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .assistant-transcript {
+        display: grid;
+        max-height: 440px;
+        gap: 11px;
+        overflow-y: auto;
+        margin: 0 0 14px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #f9fbf8;
+      }
+
+      .assistant-message {
+        max-width: min(760px, 94%);
+        padding: 11px 13px;
+        border-radius: 12px;
+        color: #405652;
+        background: #fff;
+        font-size: 13px;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .assistant-message[data-role="user"] {
+        justify-self: end;
+        color: #fff;
+        background: var(--green);
+      }
+
+      .assistant-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: -4px 0 2px;
+        font-size: 11px;
+      }
+
+      .assistant-links a {
+        color: var(--green-dark);
+        text-underline-offset: 3px;
+      }
+
+      .assistant-examples {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 0 0 12px;
+      }
+
+      .assistant-example,
+      .assistant-secondary-button {
+        min-height: 34px;
+        padding: 6px 10px;
+        border: 1px solid #d5e0da;
+        border-radius: 10px;
+        color: #536661;
+        background: #fff;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .assistant-form {
+        display: grid;
+        gap: 10px;
+      }
+
+      .assistant-form textarea {
+        width: 100%;
+        min-height: 88px;
+        padding: 11px 12px;
+        border: 1px solid #d5e0da;
+        border-radius: 11px;
+        color: var(--ink);
+        background: #fff;
+        font: inherit;
+        font-size: 13px;
+        line-height: 1.5;
+        resize: vertical;
+      }
+
+      .assistant-form textarea:focus,
+      .resume-file-input:focus-visible {
+        outline: 3px solid #d27d35;
+        outline-offset: 2px;
+      }
+
+      .assistant-option {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        color: #536661;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .assistant-option input {
+        flex: 0 0 auto;
+        margin-top: 2px;
+        accent-color: var(--green);
+      }
+
+      .assistant-submit {
+        min-height: 40px;
+        padding: 0 15px;
+        border: 0;
+        border-radius: 10px;
+        color: #fff;
+        background: var(--green);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .assistant-submit:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+
+      .assistant-form-status,
+      .resume-status {
+        min-height: 17px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .resume-form {
+        display: grid;
+        gap: 14px;
+      }
+
+      .resume-file-input {
+        width: 100%;
+        padding: 11px;
+        border: 1px dashed #bfd4ca;
+        border-radius: 11px;
+        color: #536661;
+        background: #fbfdfb;
+        font-size: 12px;
+      }
+
+      .resume-textarea {
+        width: 100%;
+        min-height: 220px;
+        padding: 11px;
+        border: 1px solid #bfd4ca;
+        border-radius: 11px;
+        color: var(--ink);
+        background: #fff;
+        font: inherit;
+        font-size: 12px;
+        line-height: 1.55;
+        resize: vertical;
+      }
+
+      .resume-warning {
+        margin: 0;
+        padding: 11px 12px;
+        border: 1px solid #e8c89f;
+        border-radius: 10px;
+        color: #70491e;
+        background: #fff8eb;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .resume-results {
+        display: grid;
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .resume-results[hidden] {
+        display: none;
+      }
+
+      .resume-result-group {
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      .resume-result-group h3 {
+        margin: 0 0 8px;
+        font-size: 13px;
+      }
+
+      .resume-result-group p {
+        margin: 0;
+        color: #536661;
+        font-size: 12px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+      }
+
+      .resume-result-group p + p {
+        margin-top: 8px;
+      }
+
+      .resume-result-group ul {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding-left: 20px;
+        color: #536661;
+        font-size: 12px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+      }
+
+      .resume-suggestions {
+        display: grid;
+        gap: 10px;
+      }
+
+      .resume-suggestion-card {
+        display: grid;
+        gap: 5px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fbfcfa;
+      }
+
+      .resume-suggestion-card strong {
+        color: var(--green-dark);
+        font-size: 12px;
+      }
+
+      .resume-suggestion-card p {
+        margin: 0;
+        color: #536661;
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      .resume-suggestion-quote {
+        padding-left: 10px;
+        border-left: 3px solid #bfd4ca;
+        color: var(--ink) !important;
+        white-space: pre-wrap;
+      }
+
+      .resume-example-bullet {
+        padding-left: 10px;
+        border-left: 3px solid #e3c88e;
+        color: var(--ink) !important;
+      }
+
+      .resume-feedback-footer {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .resume-clear {
+        border-color: #e6d3d0;
+        color: #854c45;
+      }
+
+      .empty-state {
+        display: grid;
+        min-height: 315px;
+        place-items: center;
+        padding: 28px;
+        border: 1px dashed #dce5df;
+        border-radius: 16px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .empty-state[hidden] {
+        display: none;
+      }
+
+      .empty-state p {
+        max-width: 285px;
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .results-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .result-card {
+        padding: 17px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #fff;
+      }
+
+      .result-topline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 9px;
+      }
+
+      .category-pill,
+      .match-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 9px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+      }
+
+      .category-pill {
+        color: #365a4d;
+        background: var(--green-soft);
+      }
+
+      .match-pill {
+        color: #76521d;
+        background: #fff2d6;
+      }
+
+      .result-card h3 {
+        margin: 0 0 5px;
+        font-size: 17px;
+        letter-spacing: -0.025em;
+      }
+
+      .opportunity-title {
+        margin: 0 0 10px;
+        color: var(--green-dark);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .result-description {
+        margin: 0 0 12px;
+        color: #5b6d68;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .detail-list {
+        display: grid;
+        gap: 7px;
+        margin: 0 0 14px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .detail-list li {
+        display: flex;
+        gap: 8px;
+        color: #4d625c;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .travel-check {
+        margin: 0 0 13px;
+        padding: 10px 11px;
+        border-radius: 10px;
+        color: #6a542c;
+        background: #fff7e8;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .source-link {
+        display: inline-flex;
+        min-height: 36px;
+        align-items: center;
+        padding: 0 11px;
+        border: 1px solid #bfd4ca;
+        border-radius: 10px;
+        color: var(--green-dark);
+        font-size: 11px;
+        font-weight: 800;
+        text-decoration: none;
+      }
+
+      .source-link:hover {
+        background: #f1f8f4;
+      }
+
+      .contact-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 0 0 12px;
+      }
+
+      .contact-link {
+        color: var(--green-dark);
+        font-size: 11px;
+        font-weight: 700;
+        text-underline-offset: 3px;
+      }
+
+      .contact-hint {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .card-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .results-notice {
+        margin: 14px 0 0;
+        padding: 12px 13px;
+        border-radius: 11px;
+        color: #64736e;
+        background: #f4f6f2;
+        font-size: 10px;
+        line-height: 1.5;
+      }
+
+      .error-message {
+        min-height: 18px;
+        margin: -12px 0 10px;
+        color: #9c3d36;
+        font-size: 12px;
+      }
+
+      .footer-note {
+        padding: 0 0 26px;
+        color: #84918c;
+        font-size: 10px;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      .sr-only {
+        position: absolute;
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        border: 0;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      @media (max-width: 1100px) {
+        .app-layout {
+          grid-template-columns: 180px minmax(0, 1fr);
+          gap: 20px;
+        }
+
+        .welcome-resource-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .journal-grid,
+        .content-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .results-panel {
+          min-height: unset;
+        }
+      }
+
+      @media (max-width: 850px) {
+        .app-layout {
+          grid-template-columns: 160px minmax(0, 1fr);
+          gap: 20px;
+        }
+
+        .journal-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .content-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .results-panel {
+          min-height: unset;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .page-shell {
+          width: min(100% - 24px, 480px);
+        }
+
+        .app-layout {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+        }
+
+        .site-nav {
+          position: static;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 4px;
+          margin-bottom: 8px;
+          padding: 6px;
+        }
+
+        .site-nav a {
+          min-height: 38px;
+          gap: 5px;
+          padding: 0 7px;
+          font-size: 10px;
+        }
+
+        .topbar {
+          min-height: 66px;
+        }
+
+        .privacy-note {
+          max-width: 130px;
+          font-size: 10px;
+          text-align: right;
+        }
+
+        .welcome-page {
+          padding-top: 12px;
+        }
+
+        .welcome-hero {
+          margin-bottom: 20px;
+          padding: 28px 20px;
+          border-radius: 18px;
+        }
+
+        .welcome-hero h1 {
+          font-size: clamp(34px, 10vw, 44px);
+        }
+
+        .welcome-hero p:not(.eyebrow) {
+          font-size: 15px;
+        }
+
+        .welcome-resource-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .welcome-resource {
+          min-height: 0;
+        }
+
+        .map-section {
+          padding: 16px;
+        }
+
+        #organization-map {
+          height: 320px;
+        }
+
+        .map-locations {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .form-panel,
+        .results-panel {
+          padding: 20px 16px;
+        }
+
+        .day-grid {
+          gap: 3px;
+        }
+
+        .day-option label {
+          font-size: 10px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="Next Play New Haven home">
+          <span class="brand-mark" aria-hidden="true">↗</span>
+          <span>Next Play <span style="color: var(--green)">New Haven</span></span>
+        </a>
+        <span class="privacy-note">No account · local-first data</span>
+      </header>
+
+      <div class="app-layout">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="#home" data-page-link="home">Welcome</a>
+          <a href="#profile" data-page-link="profile">Volunteer profile</a>
+          <a href="#map" data-page-link="map">Organization map</a>
+          <a href="#saved" data-page-link="saved">Saved opportunities <span class="nav-count" id="nav-saved-count">0</span></a>
+          <a href="#journal" data-page-link="journal">My service log</a>
+          <a href="#concierge" data-page-link="concierge">Service coach</a>
+          <a href="#resume-review" data-page-link="resume-review">Resume review</a>
+        </nav>
+
+        <div class="app-content">
+      <main>
+        <section class="page-view" id="home-page" hidden aria-labelledby="home-title">
+          <div class="welcome-page">
+            <section class="welcome-hero">
+              <p class="eyebrow">Make an impact between practices</p>
+              <h1 id="home-title">Welcome to Next Play New Haven</h1>
+              <p>Find community service opportunities that fit your interests, schedule, and transportation options. Explore local organizations, keep track of your service, and get support along the way.</p>
+              <a class="welcome-cta" href="#profile" data-page-link="profile">Find opportunities <span aria-hidden="true">→</span></a>
+            </section>
+
+            <div class="welcome-section-heading">
+              <div>
+                <h2>Explore the website's resources</h2>
+                <p>Choose a tool to start exploring New Haven service opportunities.</p>
+              </div>
+            </div>
+
+            <div class="welcome-resource-grid">
+              <a class="welcome-resource" href="#profile" data-page-link="profile">
+                <h3>Find opportunities</h3>
+                <p>Match your interests, weekly availability, and transportation choices to the curated listings.</p>
+                <span class="welcome-resource-action">Build your profile →</span>
+              </a>
+              <a class="welcome-resource" href="#map" data-page-link="map">
+                <h3>Organization map</h3>
+                <p>Explore published New Haven addresses, directions, and additional community resource links.</p>
+                <span class="welcome-resource-action">Explore the map →</span>
+              </a>
+              <a class="welcome-resource" href="#saved" data-page-link="saved">
+                <h3>Saved opportunities</h3>
+                <p>Keep a local list of opportunities you'd like to revisit. Saved items stay in this browser.</p>
+                <span class="welcome-resource-action">View saved items →</span>
+              </a>
+              <a class="welcome-resource" href="#journal" data-page-link="journal">
+                <h3>My service log</h3>
+                <p>Record completed service, dates, and self-reported hours on this device.</p>
+                <span class="welcome-resource-action">Open your log →</span>
+              </a>
+              <a class="welcome-resource" href="#concierge" data-page-link="concierge">
+                <h3>Service Coach</h3>
+                <p>Ask about listed opportunities or get reflection prompts. Local AI is used when available.</p>
+                <span class="welcome-resource-action">Talk to the coach →</span>
+              </a>
+              <a class="welcome-resource" href="#resume-review" data-page-link="resume-review">
+                <h3>Resume review</h3>
+                <p>Review existing service experience and get careful suggestions from your resume PDF.</p>
+                <span class="welcome-resource-action">Review a resume →</span>
+              </a>
+            </div>
+
+            <p class="welcome-resource-note">Listings are a starting point, not live placement confirmations. Check current availability, eligibility, and location directly with each organization. Resume feedback uses Ollama on this computer only when you choose Get feedback; only the redacted resume text is sent, and it is not stored.</p>
+            <div class="welcome-dwight">
+          <section class="panel map-section">
+            <div class="map-heading">
+              <div>
+                <p class="eyebrow">Yale community engagement</p>
+                <h2 id="dwight-hall-title">Connect with Dwight Hall at Yale</h2>
+                <p>Explore Yale’s center for student-led service, member groups, and community engagement opportunities in New Haven.</p>
+              </div>
+            </div>
+            <div class="results-notice">
+              Next Play New Haven is a class-project prototype. No formal affiliation, endorsement, or partnership with Yale University or Dwight Hall has been established.
+            </div>
+            <div class="map-locations">
+              <a class="map-location" href="https://dwighthall.org/volunteer-in-new-haven/" target="_blank" rel="noopener noreferrer">
+                <span><strong>Start volunteering in New Haven</strong><small>Explore Dwight Hall service opportunities and events</small></span><span aria-hidden="true">↗</span>
+              </a>
+              <a class="map-location" href="https://dwighthall.org/member-groups-and-programs/" target="_blank" rel="noopener noreferrer">
+                <span><strong>Find a student member group</strong><small>Browse student-led service groups and programs</small></span><span aria-hidden="true">↗</span>
+              </a>
+              <a class="map-location" href="https://dwighthall.org/upcoming-events/" target="_blank" rel="noopener noreferrer">
+                <span><strong>Explore upcoming events</strong><small>Find service opportunities with less ongoing commitment</small></span><span aria-hidden="true">↗</span>
+              </a>
+              <a class="map-location" href="https://dwighthall.org/express-interest/" target="_blank" rel="noopener noreferrer">
+                <span><strong>Express interest in groups and programs</strong><small>Use Dwight Hall’s official interest form</small></span><span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="panel map-section" aria-labelledby="dwight-contact-title">
+            <div class="map-heading">
+              <div>
+                <h2 id="dwight-contact-title">Contact or visit Dwight Hall</h2>
+                <p>For questions about how this project might connect with Yale’s service community, start with Dwight Hall directly.</p>
+              </div>
+            </div>
+            <ul class="detail-list">
+              <li><strong>Address:</strong><span>67 High Street, New Haven, CT 06511</span></li>
+              <li><strong>Phone:</strong><span><a class="contact-link" href="tel:2034322420">(203) 432-2420</a></span></li>
+              <li><strong>Email:</strong><span><a class="contact-link" href="mailto:dwighthall@yale.edu">dwighthall@yale.edu</a></span></li>
+            </ul>
+            <a class="source-link" href="https://dwighthall.org/contact-us/" target="_blank" rel="noopener noreferrer">Visit Dwight Hall’s contact page</a>
+            <p class="map-note">Contact details and program links were checked against Dwight Hall’s official website. Confirm current information there.</p>
+          </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-view" id="map-page" hidden aria-labelledby="map-title">
+        <section class="panel map-section">
+          <div class="map-heading">
+            <div>
+              <h2 id="map-title">Explore confirmed locations</h2>
+              <p>Map pins show specific addresses published by the organization. Select a location for details and directions.</p>
+            </div>
+          </div>
+          <div id="organization-map" role="application" aria-label="Interactive map of confirmed volunteer organization locations in New Haven"></div>
+          <div class="map-locations" id="map-locations" aria-label="Mapped locations"></div>
+          <p class="map-note">
+            Only addresses we could confirm are pinned; several organizations do not publish a volunteer site or may use multiple sites. Confirm the meeting address with the organization before traveling. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
+            <a href="https://www.openstreetmap.org/#map=14/41.313/-72.944" target="_blank" rel="noopener noreferrer">View larger map</a>.
+          </p>
+          <p class="map-note" id="map-status" role="status" aria-live="polite"></p>
+        </section>
+        <section class="panel map-section" aria-labelledby="community-map-title">
+          <div class="map-heading">
+            <div>
+              <h2 id="community-map-title">More community sites</h2>
+              <p>Some opportunities happen across multiple parks, gardens, and food rescue routes rather than at one office address.</p>
+            </div>
+          </div>
+          <div class="map-locations">
+            <a class="map-location" href="https://uri.yale.edu/maps/community-greenspace-sites-map" target="_blank" rel="noopener noreferrer">
+              <span><strong>Urban Resources Initiative</strong><small>Explore its official New Haven greenspace sites map</small></span><span aria-hidden="true">↗</span>
+            </a>
+            <a class="map-location" href="https://www.havensharvest.org/" target="_blank" rel="noopener noreferrer">
+              <span><strong>Haven's Harvest</strong><small>Volunteer food pickups and deliveries span Greater New Haven</small></span><span aria-hidden="true">↗</span>
+            </a>
+            <a class="map-location" href="https://www.bbbs.org/become-a-big" target="_blank" rel="noopener noreferrer">
+              <span><strong>Big Brothers Big Sisters</strong><small>Use the national site to find a local mentoring program</small></span><span aria-hidden="true">↗</span>
+            </a>
+            <a class="map-location" href="https://groups.som.yale.edu/somserves/ongoing-service-opportunities/" target="_blank" rel="noopener noreferrer">
+              <span><strong>Yale SOM Serves opportunity directory</strong><small>Browse local and virtual leads; verify each posting is still active</small></span><span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <p class="map-note">These are official program/location links, not fixed pins; confirm local service locations and eligibility with each organization. The SOM Serves directory includes dated and potentially historical postings, so verify availability before applying.</p>
+        </section>
+        </section>
+
+        <section class="page-view" id="profile-page" hidden aria-labelledby="profile-page-title">
+        <h2 class="sr-only" id="profile-page-title">Volunteer profile and matching</h2>
+        <div class="content-grid">
+          <section class="panel form-panel" aria-labelledby="profile-title">
+            <div class="panel-heading">
+              <div>
+                <h2 id="profile-title">Build your volunteer profile</h2>
+                <p>A few quick choices help us surface a good starting point.</p>
+              </div>
+            </div>
+
+            <form id="match-form" novalidate>
+              <fieldset>
+                <legend>Your interests <span class="legend-help">Choose all that appeal</span></legend>
+                <div class="interest-grid">
+                  <div class="interest-option">
+                    <input id="interest-education" name="interest" type="checkbox" value="education">
+                    <label for="interest-education">Education &amp; youth</label>
+                  </div>
+                  <div class="interest-option">
+                    <input id="interest-food" name="interest" type="checkbox" value="food">
+                    <label for="interest-food">Food access</label>
+                  </div>
+                  <div class="interest-option">
+                    <input id="interest-environment" name="interest" type="checkbox" value="environment">
+                    <label for="interest-environment">Environment</label>
+                  </div>
+                  <div class="interest-option">
+                    <input id="interest-community" name="interest" type="checkbox" value="community">
+                    <label for="interest-community">Community support</label>
+                  </div>
+                  <div class="interest-option">
+                    <input id="interest-animals" name="interest" type="checkbox" value="animals">
+                    <label for="interest-animals">Animal welfare</label>
+                  </div>
+                  <div class="interest-option">
+                    <input id="interest-arts" name="interest" type="checkbox" value="arts">
+                    <label for="interest-arts">Arts &amp; making</label>
+                  </div>
+                  <div class="interest-option">
+                    <input id="interest-health" name="interest" type="checkbox" value="health">
+                    <label for="interest-health">Health &amp; wellness</label>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Days you could volunteer</legend>
+                <div class="day-grid">
+                  <div class="day-option"><input id="day-mon" name="day" type="checkbox" value="mon"><label for="day-mon">Mon</label></div>
+                  <div class="day-option"><input id="day-tue" name="day" type="checkbox" value="tue"><label for="day-tue">Tue</label></div>
+                  <div class="day-option"><input id="day-wed" name="day" type="checkbox" value="wed"><label for="day-wed">Wed</label></div>
+                  <div class="day-option"><input id="day-thu" name="day" type="checkbox" value="thu"><label for="day-thu">Thu</label></div>
+                  <div class="day-option"><input id="day-fri" name="day" type="checkbox" value="fri"><label for="day-fri">Fri</label></div>
+                  <div class="day-option"><input id="day-sat" name="day" type="checkbox" value="sat"><label for="day-sat">Sat</label></div>
+                  <div class="day-option"><input id="day-sun" name="day" type="checkbox" value="sun"><label for="day-sun">Sun</label></div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Times that usually work</legend>
+                <div class="time-grid">
+                  <div class="time-option"><input id="time-day" name="time" type="checkbox" value="weekday"><label for="time-day">Weekday daytime</label></div>
+                  <div class="time-option"><input id="time-evening" name="time" type="checkbox" value="evening"><label for="time-evening">Weekday evening</label></div>
+                  <div class="time-option"><input id="time-weekend-am" name="time" type="checkbox" value="weekend-morning"><label for="time-weekend-am">Weekend morning</label></div>
+                  <div class="time-option"><input id="time-weekend-pm" name="time" type="checkbox" value="weekend-afternoon"><label for="time-weekend-pm">Weekend afternoon</label></div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Getting there <span class="legend-help">Choose all that apply</span></legend>
+                <div class="travel-grid">
+                  <div class="travel-option"><input id="travel-transit" name="travel" type="checkbox" value="transit"><label for="travel-transit">I can use public transit</label></div>
+                  <div class="travel-option"><input id="travel-car" name="travel" type="checkbox" value="car"><label for="travel-car">I can drive or carpool</label></div>
+                  <div class="travel-option"><input id="travel-active" name="travel" type="checkbox" value="active"><label for="travel-active">I can walk or bike</label></div>
+                  <div class="travel-option"><input id="travel-flexible" name="travel" type="checkbox" value="flexible"><label for="travel-flexible">Other / flexible</label></div>
+                </div>
+              </fieldset>
+
+              <p class="error-message" id="form-error" aria-live="polite"></p>
+              <button class="primary-button" type="submit">Find my opportunities <span aria-hidden="true">→</span></button>
+              <p class="privacy-detail">Your choices stay in this page and aren't saved or sent anywhere.</p>
+            </form>
+          </section>
+
+          <section class="panel results-panel" aria-labelledby="results-title">
+            <div class="results-heading">
+              <div>
+                <h2 id="results-title">Opportunities to explore</h2>
+                <p id="results-summary">Your community has room for your next play.</p>
+              </div>
+            </div>
+            <div class="empty-state" id="empty-state">
+              <div>
+                <p>Choose your interests and schedule to see New Haven organizations and the details to check before signing up.</p>
+              </div>
+            </div>
+            <div class="results-list" id="results-list" aria-live="polite"></div>
+          </section>
+        </div>
+        </section>
+
+        <section class="page-view" id="saved-page" hidden aria-labelledby="saved-page-title">
+          <section class="panel results-panel" aria-labelledby="saved-page-title">
+            <div class="results-heading">
+              <div>
+                <h2 id="saved-page-title">Saved opportunities</h2>
+                <p id="saved-summary">Your bookmarked opportunities are kept on this device.</p>
+              </div>
+            </div>
+            <div class="saved-controls">
+              <span class="saved-button" aria-live="polite">Saved <span id="saved-count">0</span></span>
+              <button class="clear-saved-button" id="clear-saved" type="button">Clear saved</button>
+            </div>
+            <p class="saved-status" id="saved-status" role="status" aria-live="polite">
+              Saved opportunities stay in this browser on this device.
+            </p>
+            <div class="empty-state" id="saved-empty-state">
+              <div>
+                <p>No saved opportunities yet. Build your profile and use Save on any listing to keep it here.</p>
+              </div>
+            </div>
+            <div class="results-list" id="saved-results-list" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <section class="page-view" id="journal-page" hidden aria-labelledby="journal-page-title">
+          <div class="journal-grid">
+            <section class="panel journal-panel" aria-labelledby="journal-page-title">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="journal-page-title">Log a service experience</h2>
+                  <p>Keep a personal record of what you did and the hours you volunteered.</p>
+                </div>
+              </div>
+              <p class="journal-notice">Your entries stay in this browser on this device. Hours and notes are self-reported, not verified by the organization. Avoid including private details about people you serve.</p>
+              <form class="journal-form" id="journal-form">
+                <div class="journal-field">
+                  <label for="journal-organization">Organization</label>
+                  <select id="journal-organization" name="organization" required>
+                    <option value="">Choose an organization</option>
+                    <option value="__other">Other / not listed</option>
+                  </select>
+                </div>
+                <div class="journal-field" id="journal-other-organization-field" hidden>
+                  <label for="journal-other-organization">Organization name</label>
+                  <input id="journal-other-organization" name="other-organization" type="text" maxlength="120">
+                </div>
+                <div class="journal-field">
+                  <label for="journal-activity">Activity or role</label>
+                  <input id="journal-activity" name="activity" type="text" maxlength="160" required>
+                </div>
+                <div class="journal-field">
+                  <label for="journal-date">Date volunteered</label>
+                  <input id="journal-date" name="date" type="date" required>
+                </div>
+                <div class="journal-field">
+                  <label for="journal-hours">Hours volunteered</label>
+                  <input id="journal-hours" name="hours" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" required>
+                </div>
+                <div class="journal-field">
+                  <label for="journal-notes">Private note (optional)</label>
+                  <textarea id="journal-notes" name="notes" maxlength="2000"></textarea>
+                </div>
+                <p class="journal-status" id="journal-form-status" role="status" aria-live="polite"></p>
+                <div class="journal-actions">
+                  <button class="journal-submit" id="journal-submit" type="submit">Save experience</button>
+                  <button class="journal-cancel" id="journal-cancel" type="button" hidden>Cancel edit</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel journal-panel" aria-labelledby="journal-entries-title">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="journal-entries-title">Your service history</h2>
+                  <p>Review and update your personal entries whenever you need.</p>
+                </div>
+              </div>
+              <p class="journal-summary" id="journal-summary">No service hours logged yet.</p>
+              <div class="empty-state" id="journal-empty-state">
+                <div>
+                  <p>Your service experiences will appear here after you log them.</p>
+                </div>
+              </div>
+              <div class="journal-entries" id="journal-entries" aria-live="polite"></div>
+              <p class="journal-status" id="journal-storage-status" role="status" aria-live="polite">Stored only in local browser storage on this device.</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="page-view" id="concierge-page" hidden aria-labelledby="concierge-title">
+          <section class="panel assistant-panel">
+            <div class="panel-heading">
+              <div>
+                <h2 id="concierge-title">New Haven service coach</h2>
+                <p>Explore listed opportunities or reflect on your own service experiences.</p>
+              </div>
+            </div>
+            <div class="assistant-toolbar">
+              <p class="assistant-status" id="assistant-model-status" role="status" aria-live="polite">Checking for a private local AI model…</p>
+              <button class="assistant-secondary-button" id="assistant-check-model" type="button">Check local AI</button>
+              <button class="assistant-secondary-button" id="assistant-clear-chat" type="button">Clear conversation</button>
+            </div>
+            <div class="journal-notice">
+              When Ollama is running on this computer, the coach uses that local model; this app does not send prompts or personal history to an online AI provider. If no model is installed, an on-device catalog helper offers simple matching and reflection prompts. Recommendations use this site's curated listings, not live openings.
+            </div>
+            <div class="assistant-examples" aria-label="Example questions">
+              <button class="assistant-example" type="button" data-assistant-prompt="I enjoy tutoring and can volunteer on Saturday mornings. What listed roles might fit?">Find tutoring roles</button>
+              <button class="assistant-example" type="button" data-assistant-prompt="Help me reflect on what I learned from volunteering. Ask me questions; don't write an essay for me.">Reflect on an experience</button>
+              <button class="assistant-example" type="button" data-assistant-prompt="What should I ask an organization before I sign up?">Questions before signing up</button>
+            </div>
+            <div class="assistant-transcript" id="assistant-transcript" role="log" aria-live="polite" aria-relevant="additions text">
+              <div class="assistant-message" data-role="assistant">Hi! I can help you explore the opportunities listed on this site or think through your own service experiences. I will not write or rewrite resume text, essays, or emails for you.</div>
+            </div>
+            <form class="assistant-form" id="assistant-form">
+              <label class="sr-only" for="assistant-question">Your question</label>
+              <textarea id="assistant-question" name="question" maxlength="2500" required placeholder="Ask about listed opportunities, fit, or reflection…"></textarea>
+              <label class="assistant-option">
+                <input id="assistant-include-context" type="checkbox">
+                <span>Include my selected interests/schedule and service-log entries for this reply. Personal details remain on this computer with the local model; nothing is saved to a conversation history.</span>
+              </label>
+              <div class="assistant-form-actions">
+                <button class="assistant-submit" id="assistant-submit" type="submit">Ask the service coach</button>
+              </div>
+              <p class="assistant-form-status" id="assistant-form-status" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+        </section>
+
+        <section class="page-view" id="resume-review-page" hidden aria-labelledby="resume-review-title">
+          <section class="panel assistant-panel">
+            <div class="panel-heading">
+              <div>
+                <h2 id="resume-review-title">Volunteer resume feedback</h2>
+                <p>Get brief feedback on the volunteering and service part of your resume.</p>
+              </div>
+            </div>
+            <div class="journal-notice">
+              PDF.js extracts text in your browser and automatically redacts detected email addresses, phone numbers, and street addresses. The PDF itself is never sent to the server. Choose Get feedback to send the redacted text only to Ollama on this computer; your resume is not stored.
+            </div>
+            <div class="resume-form">
+              <div class="journal-field">
+                <label for="resume-file">Choose a resume PDF</label>
+                <input class="resume-file-input" id="resume-file" name="resume" type="file" accept="application/pdf,.pdf">
+              </div>
+              <p class="resume-status" id="resume-status" role="status" aria-live="polite">Choose a text-based PDF to get volunteer-focused feedback.</p>
+              <div id="resume-controls" hidden>
+                <p class="resume-warning" id="resume-warning" role="status" hidden></p>
+                <div class="journal-field" id="resume-paste-field" hidden>
+                  <label for="resume-text">Paste your resume text</label>
+                  <textarea class="resume-textarea" id="resume-text" maxlength="28000" rows="8" placeholder="Paste the volunteering/service part or your resume text here."></textarea>
+                </div>
+                <div class="assistant-form-actions">
+                  <button class="assistant-submit" id="resume-submit" type="button" disabled>Get feedback</button>
+                  <button class="assistant-secondary-button resume-clear" id="resume-clear" type="button">Clear resume</button>
+                </div>
+              </div>
+              <div class="resume-results" id="resume-results" hidden aria-live="polite">
+                <section class="resume-result-group" aria-labelledby="resume-summary-title">
+                  <h3 id="resume-summary-title">Summary</h3>
+                  <p id="resume-summary"></p>
+                  <p id="resume-log-count"></p>
+                </section>
+                <section class="resume-result-group" id="resume-log-section" aria-labelledby="resume-log-title" hidden>
+                  <h3 id="resume-log-title">From your service log (self-reported)</h3>
+                  <ul id="resume-log-items"></ul>
+                </section>
+                <section class="resume-result-group" id="resume-suggestions-section" aria-labelledby="resume-suggestions-title" hidden>
+                  <h3 id="resume-suggestions-title">Suggestions</h3>
+                  <div class="resume-suggestions" id="resume-suggestions"></div>
+                </section>
+                <button class="assistant-submit" id="resume-talk-through" type="button">Talk this through</button>
+                <p class="resume-feedback-footer">AI-generated feedback and examples. Verify every detail before using. Your resume is not stored.</p>
+              </div>
+            </div>
+          </section>
+        </section>
+
+      </main>
+
+      <footer class="footer-note">
+        Class-project prototype · Opportunity details and openings can change. Confirm eligibility, current shifts, and travel plans with each organization.
+      </footer>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      const opportunities = [
+        {
+          organization: "New Haven Reads",
+          title: "Literacy tutor",
+          category: "Education & youth",
+          interests: ["education"],
+          description: "Provide one-on-one reading instruction to students in grades 1–12. Training and orientation are provided.",
+          schedule: "One hour per week. Sessions are Monday–Friday, 3–7 p.m., or Saturday, 10 a.m.–2 p.m.",
+          days: ["mon", "tue", "wed", "thu", "fri", "sat"],
+          times: ["weekday", "evening", "weekend-morning", "weekend-afternoon"],
+          commitment: "Minimum age 15. One hour weekly, plus a required one-hour training and site orientation.",
+          location: "New Haven; confirm the selected tutoring site's address before planning your trip.",
+          url: "https://newhavenreads.org/volunteer/",
+          sourceLabel: "Check requirements & apply",
+          scheduleKnown: true
+        },
+        {
+          organization: "New Haven Reads",
+          title: "Book Bank volunteer",
+          category: "Education & youth",
+          interests: ["education", "community"],
+          description: "Help accept book donations, sort and shelve books, and fill orders for community organizations.",
+          schedule: "One two-hour shift per week, Monday–Wednesday, 12–4 p.m., or Thursday–Friday, 12–2:30 p.m. Limited opportunities.",
+          days: ["mon", "tue", "wed", "thu", "fri"],
+          times: ["weekday"],
+          commitment: "Minimum age 15. One two-hour shift per week; limited space. On-site orientation is provided.",
+          location: "New Haven Reads; check the current listing for the site address.",
+          url: "https://newhavenreads.org/volunteer/",
+          sourceLabel: "Check requirements & apply",
+          scheduleKnown: true
+        },
+        {
+          organization: "Downtown Evening Soup Kitchen (DESK)",
+          title: "Meal, pantry & drop-in center support",
+          category: "Food access & community",
+          interests: ["food", "community"],
+          description: "Volunteer activities include meal preparation, receiving deliveries, organizing supplies, distributing pantry bags or dinner, and helping at the Drop-in Center.",
+          schedule: "Choose from current shifts on DESK's volunteer page; activities and times vary by opportunity.",
+          days: [],
+          times: [],
+          commitment: "Check the live signup page for available shifts and each role's details.",
+          location: "Multiple Downtown New Haven locations; each signup lists its meeting location.",
+          url: "https://deskct.org/volunteer/",
+          sourceLabel: "View current volunteer shifts",
+          email: "volunteer@deskct.org",
+          phone: "4752388778",
+          scheduleKnown: false
+        },
+        {
+          organization: "Boys & Girls Clubs of Greater New Haven",
+          title: "Tutoring, youth support & club projects",
+          category: "Education & youth",
+          interests: ["education", "community"],
+          description: "Published volunteer examples include weekly homework help or literacy tutoring (as little as one hour per week), committee work, outreach, administrative help, and maintenance projects.",
+          schedule: "The volunteer page does not list shift days or times. Ask the HR team about current needs and placements.",
+          days: [],
+          times: [],
+          commitment: "Individuals are welcome. Confirm the role, screening, and commitment with the organization.",
+          location: "Greater New Haven; ask which club site has a current opening.",
+          url: "https://bgcgnh.org/volunteer/",
+          sourceLabel: "Ask about current volunteer roles",
+          contactUrl: "https://bgcgnh.org/volunteer/",
+          scheduleKnown: false
+        },
+        {
+          organization: "LEAP New Haven",
+          title: "Site or community-center tutor / assistant",
+          category: "Education & youth",
+          interests: ["education", "community"],
+          description: "Support homework help, reading and educational activities, field trips, or after-school and summer programming.",
+          schedule: "The volunteer page describes opportunities throughout the year but does not publish regular shift times.",
+          days: [],
+          times: [],
+          commitment: "Contact LEAP to discuss the role and semester commitment.",
+          location: "LEAP program and community-center sites in New Haven; confirm the specific site.",
+          url: "https://www.leapforkids.org/volunteer-intern",
+          sourceLabel: "View volunteer roles & interest form",
+          email: "mulloa@leapforkids.org",
+          scheduleKnown: false
+        },
+        {
+          organization: "LEAP New Haven",
+          title: "Tutor Leaders-in-Training / Junior Counselors",
+          category: "Education & youth",
+          interests: ["education"],
+          description: "Tutor LEAP's Leaders-in-Training and Junior Counselors in subjects such as math, science, English, languages, or SAT preparation.",
+          schedule: "The role runs during a full semester; specific days and times are not listed.",
+          days: [],
+          times: [],
+          commitment: "At least one hour per week for a full semester (7–14 weeks, depending on semester).",
+          location: "LEAP Community Center, New Haven; confirm the meeting location.",
+          url: "https://www.leapforkids.org/volunteer-intern",
+          sourceLabel: "View volunteer roles & interest form",
+          email: "mulloa@leapforkids.org",
+          scheduleKnown: false
+        },
+        {
+          organization: "LEAP New Haven",
+          title: "Enrichment workshop facilitator",
+          category: "Education, arts & youth",
+          interests: ["education", "arts", "community"],
+          description: "Lead a weekly enrichment activity such as music, dance, arts and crafts, or athletics, based on your interests and skills.",
+          schedule: "The role is described as a weekly afternoon workshop; contact LEAP for current days and openings.",
+          days: [],
+          times: ["weekday"],
+          commitment: "At least one hour per week for a full semester (7–14 weeks, depending on semester).",
+          location: "LEAP program site in New Haven; confirm the specific site.",
+          url: "https://www.leapforkids.org/volunteer-intern",
+          sourceLabel: "View volunteer roles & interest form",
+          email: "mulloa@leapforkids.org",
+          scheduleKnown: false
+        },
+        {
+          organization: "Jewish Family Service of Greater New Haven · Food4Kids",
+          title: "Pack weekend food bags for students",
+          category: "Food access",
+          interests: ["food", "community"],
+          description: "Pack kid-friendly food bags for children who may not have enough food outside school meal programs. The program serves three New Haven schools, including Dr. Reginald Mayo Early Childhood School.",
+          schedule: "Runs during the academic school year. Volunteer dates and shift times are not listed; contact the program.",
+          days: [],
+          times: [],
+          commitment: "Contact the Food4Kids coordinator for current volunteer arrangements.",
+          location: "Jewish Family Service, 1440 Whalley Avenue, New Haven.",
+          url: "https://www.jccnh.org/volunteer-center/food4kids-1690920014",
+          sourceLabel: "View Food4Kids details",
+          email: "mginsberg@jfsnh.org",
+          phone: "2033895599",
+          phoneLabel: "(203) 389-5599 ext. 119",
+          scheduleKnown: false
+        },
+        {
+          organization: "Loaves & Fishes New Haven",
+          title: "Community pantry support",
+          category: "Food access & community",
+          interests: ["food", "community"],
+          description: "Support a community resource providing food, clothing, hygiene items, and essentials to neighbors.",
+          schedule: "Volunteer shifts are not listed online; contact the volunteer team to ask about current needs.",
+          days: [],
+          times: [],
+          commitment: "Ask about current roles and shift commitments.",
+          location: "57 Olive Street, New Haven.",
+          url: "https://loavesandfishesnh.com/contact/",
+          sourceLabel: "Contact volunteer team",
+          email: "volunteer@loavesandfishesnh.com",
+          phone: "2035622691",
+          scheduleKnown: false
+        },
+        {
+          organization: "Tail To Paw Animal Support",
+          title: "Pet-supply drives, events & outreach",
+          category: "Animal welfare",
+          interests: ["animals", "community"],
+          description: "Help with pet food or supply drives, local events, community outreach, social media awareness, online fundraising, or administrative research. The organization supports families keeping their pets; it is not a shelter or rescue with animals to handle.",
+          schedule: "Event dates and other volunteer arrangements vary; contact the organization.",
+          days: [],
+          times: [],
+          commitment: "Choose an activity and confirm details with Tail To Paw.",
+          location: "Greater New Haven; confirm event and activity locations.",
+          url: "https://www.tailtopaw.org/get-involved",
+          sourceLabel: "View ways to get involved",
+          scheduleKnown: false
+        },
+        {
+          organization: "EMERGE Connecticut",
+          title: "Community volunteer or intern",
+          category: "Community support",
+          interests: ["community"],
+          description: "EMERGE welcomes community volunteers and interns supporting its mission to help formerly incarcerated people reintegrate into their families and communities. The interest form asks about skills, interests, experience, and availability.",
+          schedule: "Specific roles and shift times are discussed after submitting an interest form.",
+          days: [],
+          times: [],
+          commitment: "Contact EMERGE to discuss a suitable role and availability.",
+          location: "Connecticut-based organization; confirm the role's New Haven-area location.",
+          url: "https://www.emergect.net/volunteer",
+          sourceLabel: "View volunteer interest form",
+          contactUrl: "https://www.emergect.net/volunteer",
+          scheduleKnown: false
+        },
+        {
+          organization: "United Way of Greater New Haven",
+          title: "Volunteer Bulletin & community projects",
+          category: "Community support",
+          interests: ["community", "food"],
+          description: "Sign up for the Volunteer Bulletin to hear about upcoming community volunteer opportunities and ways to get involved.",
+          schedule: "Projects, locations, and schedules vary; the bulletin shares current opportunities.",
+          days: [],
+          times: [],
+          commitment: "Choose a project from current announcements and confirm its requirements.",
+          location: "Greater New Haven; each opportunity has its own location.",
+          url: "https://www.uwgnh.org/volunteer",
+          sourceLabel: "Explore volunteer updates",
+          email: "kgiffin@uwgnh.org",
+          scheduleKnown: false
+        },
+        {
+          organization: "My Very Own Blanket",
+          title: "Make blankets for children in foster care",
+          category: "Arts & community support",
+          interests: ["arts", "community"],
+          description: "Create handmade quilts or fleece blankets for children and teens in foster care. The organization welcomes volunteers of all ages and community groups.",
+          schedule: "At-home or group activity; event dates vary. Confirm how locally made blankets should be delivered.",
+          days: [],
+          times: [],
+          commitment: "Ask about current materials, blanket instructions, and local delivery arrangements.",
+          location: "Participation may be remote; this organization is not confirmed to have a New Haven site.",
+          url: "https://www.myveryownblanket.org/get-involved.html",
+          sourceLabel: "View blanket volunteer details",
+          scheduleKnown: false
+        },
+        {
+          organization: "The Connection",
+          title: "Ask about local community volunteer roles",
+          category: "Community support",
+          interests: ["community"],
+          description: "The Connection is a Connecticut human-services agency working with individuals and families. Its website does not list a specific New Haven volunteer role, so ask whether there are current local opportunities.",
+          schedule: "No volunteer schedule is published on the linked page.",
+          days: [],
+          times: [],
+          commitment: "Confirm that a volunteer role is available and discuss requirements directly.",
+          location: "Statewide agency; a New Haven-area volunteer location is not confirmed.",
+          url: "https://www.theconnectioninc.org/",
+          sourceLabel: "Explore the organization",
+          scheduleKnown: false
+        },
+        {
+          organization: "Friends Center for Children",
+          title: "Ask about community involvement",
+          category: "Education & youth",
+          interests: ["education", "community"],
+          description: "Friends Center for Children provides early childhood education in New Haven. Its public home page does not describe a volunteer placement; contact the organization to ask whether community volunteer opportunities are available.",
+          schedule: "No volunteer schedule is published on the linked page.",
+          days: [],
+          times: [],
+          commitment: "Confirm whether volunteers are accepted and ask about any screening or safety requirements.",
+          location: "New Haven; confirm the relevant center and visit requirements.",
+          url: "https://friendscenterforchildren.org/",
+          sourceLabel: "Explore the organization",
+          scheduleKnown: false
+        },
+        {
+          organization: "The Salvation Army · New Haven Citadel",
+          title: "Ask about local community-service needs",
+          category: "Community support",
+          interests: ["community", "food"],
+          description: "The New Haven Citadel serves the community. The linked page does not list volunteer roles, so contact the local corps to ask about current service needs.",
+          schedule: "No volunteer schedule is published on the linked page.",
+          days: [],
+          times: [],
+          commitment: "Confirm current opportunities, eligibility, and shift details directly.",
+          location: "New Haven; confirm the program site before traveling.",
+          url: "https://www.salvationarmyusa.org/ct/new-haven/george-street-corps/",
+          sourceLabel: "Explore New Haven Citadel",
+          scheduleKnown: false
+        },
+        {
+          organization: "The Salvation Army · New Haven Citadel",
+          title: "Seasonal Angel Tree holiday giving",
+          category: "Community support",
+          interests: ["community"],
+          description: "Ask whether the New Haven Citadel is running an Angel Tree campaign this holiday season and whether volunteers are needed for local gift collection, sorting, or distribution. The local page does not confirm that the campaign or volunteer shifts are currently available.",
+          schedule: "Seasonal; current dates, activities, and volunteer openings are not published on the linked local page.",
+          days: [],
+          times: [],
+          commitment: "Contact the New Haven Citadel to confirm whether the campaign is operating this season and what volunteer support is needed.",
+          location: "New Haven; confirm the campaign site and any shift location directly with the local corps.",
+          url: "https://www.salvationarmyusa.org/ct/new-haven/george-street-corps/",
+          sourceLabel: "Ask about seasonal local volunteering",
+          scheduleKnown: false
+        },
+        {
+          organization: "BHcare",
+          title: "Ask about community volunteer opportunities",
+          category: "Health & community support",
+          interests: ["health", "community"],
+          description: "BHcare provides behavioral health, prevention, and social services in Connecticut. Its linked partnerships page is not a listing of specific volunteer roles; contact BHcare to ask whether there are current New Haven-area opportunities for individual volunteers.",
+          schedule: "No individual volunteer shift schedule is confirmed on the linked partnerships page.",
+          days: [],
+          times: [],
+          commitment: "Confirm that an individual volunteer role is available, plus any screening or training requirements.",
+          location: "BHcare serves multiple communities; a New Haven-area volunteer location is not confirmed.",
+          url: "https://bhcare.org/giving/partnerships/",
+          sourceLabel: "Explore BHcare partnerships",
+          scheduleKnown: false
+        },
+        {
+          organization: "Yale New Haven Hospital",
+          title: "Hospital volunteer program",
+          category: "Health & community support",
+          interests: ["health", "community"],
+          description: "Yale New Haven Hospital has a volunteer program. The linked volunteer page could not be independently accessed during this update, so role types and current openings are not confirmed here.",
+          schedule: "Current volunteer shifts and placement schedules are not confirmed.",
+          days: [],
+          times: [],
+          commitment: "Ask about current placements, eligibility, onboarding, and any health screening or training requirements.",
+          location: "Yale New Haven Hospital; confirm the specific campus and role location.",
+          url: "https://www.ynhhs.org/about/our-community/volunteering",
+          sourceLabel: "View hospital volunteer information",
+          scheduleKnown: false
+        },
+        {
+          organization: "HAVEN Free Clinic · Dwight Hall",
+          title: "Ask about volunteer eligibility and roles",
+          category: "Health & community support",
+          interests: ["health", "community"],
+          description: "HAVEN is a student-run primary-care clinic that serves uninsured adults in New Haven and trains health-professions students. The public page does not confirm that general community volunteers or non-Yale student-athletes can join clinical teams.",
+          schedule: "No volunteer shifts are published on the linked page.",
+          days: [],
+          times: [],
+          commitment: "Contact HAVEN to confirm whether non-clinical volunteer roles are available and what school affiliation, training, or eligibility is required.",
+          location: "New Haven; confirm the clinic site and any eligibility requirements.",
+          url: "https://dwighthall.org/haven-free-clinic/",
+          sourceLabel: "View HAVEN Free Clinic information",
+          scheduleKnown: false
+        },
+        {
+          organization: "Big Brothers Big Sisters of Connecticut",
+          title: "Community-based youth mentor",
+          category: "Education & youth",
+          interests: ["education", "community"],
+          description: "Big Brothers Big Sisters programs match adult volunteer mentors with young people. The national organization has a Become a Big application; confirm the Connecticut affiliate serving New Haven and its current match openings.",
+          schedule: "Mentoring is an ongoing relationship; local meeting schedule and commitment are set with the Connecticut program.",
+          days: [],
+          times: [],
+          commitment: "Confirm local eligibility, screening, training, and match expectations with the Connecticut affiliate.",
+          location: "No fixed New Haven meeting site; local program and match locations must be confirmed.",
+          url: "https://www.bbbs.org/become-a-big",
+          sourceLabel: "Start with BBBS mentor information",
+          scheduleKnown: false
+        },
+        {
+          organization: "Urban Resources Initiative (URI)",
+          title: "Volunteer at a New Haven greenspace",
+          category: "Environment & community",
+          interests: ["environment", "community"],
+          description: "Join a community greenspace workday at one of URI's New Haven sites. URI directs volunteers to current event signup pages and maintains a map of active greenspace groups.",
+          schedule: "Many Greenspace opportunities are seasonal, with most volunteer opportunities in summer and special workdays in spring and fall. Site schedules vary.",
+          days: [],
+          times: [],
+          commitment: "Check current signup listings and read New Haven Parks Department volunteer guidelines before attending.",
+          location: "Multiple parks and community greenspaces across New Haven; use URI's site map to choose an active group.",
+          url: "https://uri.yale.edu/get-involved/volunteer-voluntariado",
+          sourceLabel: "View volunteer events & signups",
+          contactUrl: "https://uri.yale.edu/maps/community-greenspace-sites-map",
+          scheduleKnown: false
+        },
+        {
+          organization: "Urban Resources Initiative (URI)",
+          title: "Botanical Garden of Healing volunteer",
+          category: "Environment & community",
+          interests: ["environment", "community"],
+          description: "Help maintain the Botanical Garden of Healing Dedicated to Victims of Gun Violence.",
+          schedule: "URI lists volunteer sessions on Saturdays from 10 a.m. to noon during June and July; confirm current dates and signup availability.",
+          days: ["sat"],
+          times: ["weekend-morning"],
+          commitment: "Check the live signup page and read the New Haven Parks Department volunteer guidelines.",
+          location: "Botanical Garden of Healing, New Haven; confirm the exact meeting point in the signup.",
+          url: "https://uri.yale.edu/get-involved",
+          sourceLabel: "View current signup",
+          contactUrl: "https://uri.yale.edu/maps/community-greenspace-sites-map",
+          scheduleKnown: true
+        },
+        {
+          organization: "Haven's Harvest",
+          title: "Food rescue pickup and delivery volunteer",
+          category: "Food access & community",
+          interests: ["food", "community"],
+          description: "Help recover donated food by picking it up from donating sites and delivering it to receiving organizations such as schools, senior centers, clinics, and community groups.",
+          schedule: "Routes and pickup windows vary across the Greater New Haven area; confirm current routes and timing with Haven's Harvest.",
+          days: [],
+          times: [],
+          commitment: "Ask about current volunteer routes, transportation requirements, and onboarding.",
+          location: "Multiple donor and receiving sites throughout Greater New Haven; no single shift location.",
+          url: "https://www.havensharvest.org/",
+          sourceLabel: "Explore Haven's Harvest volunteering",
+          scheduleKnown: false
+        },
+        {
+          organization: "Elena's Light",
+          title: "Adult ESL tutor, interpreter & skills-based volunteer",
+          category: "Education & community support",
+          interests: ["education", "community"],
+          description: "Elena's Light lists tutoring adult English learners, interpreter roles, and other volunteer or internship opportunities. The organization especially welcomes language skills in Farsi/Dari, Pashto, Arabic, or Spanish, and lists teams including advocacy, health education, development, media, and youth programming.",
+          schedule: "The volunteer page does not publish regular shift days or times; ask about current roles and schedules.",
+          days: [],
+          times: [],
+          commitment: "Submit the volunteer interest form and confirm role requirements, onboarding, and time commitment with Elena's Light.",
+          location: "New Haven organization; confirm the role's location and whether it is in person or remote.",
+          url: "https://elenaslight.org/volunteer/",
+          sourceLabel: "View volunteer roles & apply",
+          contactUrl: "https://elenaslight.org/contact/",
+          scheduleKnown: false
+        }
+      ];
+
+      const form = document.querySelector("#match-form");
+      const errorMessage = document.querySelector("#form-error");
+      const resultsList = document.querySelector("#results-list");
+      const emptyState = document.querySelector("#empty-state");
+      const savedResultsList = document.querySelector("#saved-results-list");
+      const savedEmptyState = document.querySelector("#saved-empty-state");
+      const savedCount = document.querySelector("#saved-count");
+      const navSavedCount = document.querySelector("#nav-saved-count");
+      const savedStatus = document.querySelector("#saved-status");
+      const bookmarkStorageKey = "next-play-new-haven-bookmarks";
+      const journalForm = document.querySelector("#journal-form");
+      const journalOrganization = document.querySelector("#journal-organization");
+      const journalOtherOrganizationField = document.querySelector("#journal-other-organization-field");
+      const journalOtherOrganization = document.querySelector("#journal-other-organization");
+      const journalActivity = document.querySelector("#journal-activity");
+      const journalDate = document.querySelector("#journal-date");
+      const journalHours = document.querySelector("#journal-hours");
+      const journalNotes = document.querySelector("#journal-notes");
+      const journalSubmit = document.querySelector("#journal-submit");
+      const journalCancel = document.querySelector("#journal-cancel");
+      const journalFormStatus = document.querySelector("#journal-form-status");
+      const journalStorageStatus = document.querySelector("#journal-storage-status");
+      const journalEntriesContainer = document.querySelector("#journal-entries");
+      const journalEmptyState = document.querySelector("#journal-empty-state");
+      const journalSummary = document.querySelector("#journal-summary");
+      const journalStorageKey = "next-play-new-haven-service-log";
+      const assistantForm = document.querySelector("#assistant-form");
+      const assistantQuestion = document.querySelector("#assistant-question");
+      const assistantTranscript = document.querySelector("#assistant-transcript");
+      const assistantStatus = document.querySelector("#assistant-model-status");
+      const assistantFormStatus = document.querySelector("#assistant-form-status");
+      const assistantSubmit = document.querySelector("#assistant-submit");
+      const resumeFile = document.querySelector("#resume-file");
+      const resumeStatus = document.querySelector("#resume-status");
+      const resumeControls = document.querySelector("#resume-controls");
+      const resumeWarning = document.querySelector("#resume-warning");
+      const resumePasteField = document.querySelector("#resume-paste-field");
+      const resumeTextInput = document.querySelector("#resume-text");
+      const resumeSubmit = document.querySelector("#resume-submit");
+      const resumeResults = document.querySelector("#resume-results");
+      const resumeSummary = document.querySelector("#resume-summary");
+      const resumeLogCount = document.querySelector("#resume-log-count");
+      const resumeLogSection = document.querySelector("#resume-log-section");
+      const resumeLogItems = document.querySelector("#resume-log-items");
+      const resumeSuggestionsSection = document.querySelector("#resume-suggestions-section");
+      const resumeSuggestions = document.querySelector("#resume-suggestions");
+      const resumeTalkThrough = document.querySelector("#resume-talk-through");
+      const MAX_RESUME_FILE_BYTES = 8 * 1024 * 1024;
+      const MAX_RESUME_PAGES = 30;
+      const MAX_RESUME_TEXT_LENGTH = 28_000;
+      const chatHistory = [];
+      let journalEntries = [];
+      let editingJournalEntryId = null;
+      let currentRanked = [];
+      let currentTravelOptions = [];
+      let hasMatched = false;
+      let mapInstance = null;
+      let localAIStatus = { ready: false, message: "Local AI status has not been checked." };
+      let currentResumeFeedback = null;
+      let preparedResumeText = "";
+
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+
+      const otherOrganizationOption = journalOrganization.querySelector('option[value="__other"]');
+      for (const organization of [...new Set(opportunities.map(({ organization }) => organization))].sort((a, b) => a.localeCompare(b))) {
+        const option = document.createElement("option");
+        option.value = organization;
+        option.textContent = organization;
+        journalOrganization.insertBefore(option, otherOrganizationOption);
+      }
+
+      const mappedLocations = [
+        {
+          name: "New Haven Reads · Book Bank",
+          address: "45 Bristol Street",
+          detail: "Published Book Bank address. Tutoring sessions may use other sites; confirm the specific location.",
+          latitude: 41.3163628,
+          longitude: -72.9294466,
+          organizationUrl: "https://newhavenreads.org/contact/"
+        },
+        {
+          name: "DESK · Volunteer & Donation Center",
+          address: "260 State Street",
+          detail: "DESK lists additional service locations at 266 State Street, 57 Olive Street, and New Haven Green. Each shift lists its meeting location.",
+          latitude: 41.3038022,
+          longitude: -72.9237683,
+          organizationUrl: "https://deskct.org/volunteer/"
+        },
+        {
+          name: "DESK · Additional service site",
+          address: "266 State Street",
+          detail: "Listed by DESK as a volunteer activity location. Confirm the shift's meeting point in its signup.",
+          latitude: 41.30388,
+          longitude: -72.9237484,
+          organizationUrl: "https://deskct.org/volunteer/"
+        },
+        {
+          name: "Loaves & Fishes / DESK service site",
+          address: "57 Olive Street",
+          detail: "Loaves & Fishes publishes this address. DESK also lists 57 Olive Street as a volunteer activity location.",
+          latitude: 41.3046409,
+          longitude: -72.9199294,
+          organizationUrl: "https://loavesandfishesnh.com/contact/"
+        },
+        {
+          name: "DESK · Dinner Service",
+          address: "New Haven Green",
+          detail: "DESK lists the Green as a dinner service location. Confirm the exact meeting point for your shift.",
+          latitude: 41.308017,
+          longitude: -72.9270588,
+          organizationUrl: "https://deskct.org/volunteer/"
+        },
+        {
+          name: "Jewish Family Service · Food4Kids",
+          address: "1440 Whalley Avenue",
+          detail: "Published Food4Kids volunteer information identifies this New Haven location. Contact the program to confirm current packing arrangements.",
+          latitude: 41.3336276,
+          longitude: -72.9768887,
+          organizationUrl: "https://www.jccnh.org/volunteer-center/food4kids-1690920014"
+        }
+      ];
+
+      function initializeMap() {
+        const mapStatus = document.querySelector("#map-status");
+        const locationsList = document.querySelector("#map-locations");
+        if (!window.L) {
+          mapStatus.textContent = "The interactive map could not load. Use the official organization links in each opportunity card to confirm locations.";
+          return;
+        }
+        if (mapInstance) {
+          mapInstance.invalidateSize();
+          return;
+        }
+
+        const map = L.map("organization-map", {
+          scrollWheelZoom: false
+        }).setView([41.314, -72.944], 13);
+        mapInstance = map;
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+        }).addTo(map);
+
+        const markerBounds = [];
+        for (const location of mappedLocations) {
+          const coordinates = [location.latitude, location.longitude];
+          markerBounds.push(coordinates);
+
+          const popup = document.createElement("div");
+          const name = document.createElement("strong");
+          name.textContent = location.name;
+          const address = document.createElement("p");
+          address.textContent = location.address;
+          const detail = document.createElement("p");
+          detail.textContent = location.detail;
+          const directions = document.createElement("a");
+          directions.href = `https://www.openstreetmap.org/directions?to=${location.latitude}%2C${location.longitude}`;
+          directions.target = "_blank";
+          directions.rel = "noopener noreferrer";
+          directions.textContent = "Get directions";
+          popup.append(name, address, detail, directions);
+
+          const marker = L.circleMarker(coordinates, {
+            radius: 8,
+            color: "#fff",
+            weight: 2,
+            fillColor: "#176b58",
+            fillOpacity: 1
+          }).addTo(map).bindPopup(popup);
+
+          const locationButton = document.createElement("button");
+          locationButton.className = "map-location";
+          locationButton.type = "button";
+          const label = document.createElement("span");
+          const title = document.createElement("strong");
+          title.textContent = location.name;
+          const addressLabel = document.createElement("small");
+          addressLabel.textContent = location.address;
+          label.append(title, addressLabel);
+          const arrow = document.createElement("span");
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "↗";
+          locationButton.append(label, arrow);
+          locationButton.addEventListener("click", () => {
+            map.setView(coordinates, 16);
+            marker.openPopup();
+          });
+          locationsList.append(locationButton);
+        }
+
+        map.fitBounds(markerBounds, { padding: [28, 28], maxZoom: 14 });
+        mapStatus.textContent = "Showing published organization addresses and listed service sites. Shift-specific locations may vary.";
+        window.addEventListener("resize", () => map.invalidateSize());
+      }
+
+      function getOpportunityId(opportunity) {
+        return `${opportunity.organization}::${opportunity.title}`;
+      }
+
+      function loadBookmarks() {
+        try {
+          const stored = localStorage.getItem(bookmarkStorageKey);
+          if (!stored) {
+            return new Set();
+          }
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed) || parsed.some((item) => typeof item !== "string")) {
+            throw new Error("Saved bookmark data has an unexpected format.");
+          }
+          return new Set(parsed);
+        } catch (error) {
+          savedStatus.textContent = "Bookmarks could not be loaded from this browser. You can still save them for this visit.";
+          console.error("Unable to load saved opportunities.", error);
+          return new Set();
+        }
+      }
+
+      const bookmarkedOpportunities = loadBookmarks();
+
+      function getCheckedValues(name) {
+        return Array.from(form.querySelectorAll(`input[name="${name}"]:checked`), (input) => input.value);
+      }
+
+      function updateSavedCount() {
+        savedCount.textContent = String(bookmarkedOpportunities.size);
+        navSavedCount.textContent = String(bookmarkedOpportunities.size);
+      }
+
+      function persistBookmarks() {
+        try {
+          localStorage.setItem(bookmarkStorageKey, JSON.stringify([...bookmarkedOpportunities]));
+          savedStatus.textContent = "Saved opportunities stay in this browser on this device.";
+          return true;
+        } catch (error) {
+          savedStatus.textContent = "Bookmark changes are only available until you close this page because browser storage is unavailable.";
+          console.error("Unable to save bookmarked opportunities.", error);
+          return false;
+        }
+      }
+
+      function loadJournalEntries() {
+        try {
+          const stored = localStorage.getItem(journalStorageKey);
+          if (!stored) {
+            return [];
+          }
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed) || parsed.some((entry) =>
+            !entry ||
+            typeof entry.id !== "string" ||
+            typeof entry.organization !== "string" ||
+            typeof entry.activity !== "string" ||
+            typeof entry.date !== "string" ||
+            typeof entry.hours !== "number" ||
+            !Number.isFinite(entry.hours) ||
+            entry.hours <= 0 ||
+            entry.hours > 24 ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(entry.date) ||
+            new Date(`${entry.date}T00:00:00`).toISOString().slice(0, 10) !== entry.date ||
+            typeof entry.notes !== "string"
+          )) {
+            throw new Error("Service log data has an unexpected format.");
+          }
+          return parsed;
+        } catch (error) {
+          journalStorageStatus.textContent = "Saved service entries could not be loaded from this browser.";
+          console.error("Unable to load the service log.", error);
+          return [];
+        }
+      }
+
+      function persistJournalEntries() {
+        try {
+          localStorage.setItem(journalStorageKey, JSON.stringify(journalEntries));
+          journalStorageStatus.textContent = "Stored only in local browser storage on this device.";
+          return true;
+        } catch (error) {
+          journalStorageStatus.textContent = "Browser storage is unavailable; this change could not be saved.";
+          console.error("Unable to save the service log.", error);
+          return false;
+        }
+      }
+
+      function formatHours(hours) {
+        return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(hours);
+      }
+
+      function renderJournalEntries() {
+        const sortedEntries = [...journalEntries].sort((first, second) =>
+          second.date.localeCompare(first.date) || second.id.localeCompare(first.id)
+        );
+        journalEntriesContainer.replaceChildren(...sortedEntries.map((entry) => {
+          const card = document.createElement("article");
+          card.className = "journal-entry";
+
+          const organization = document.createElement("h3");
+          organization.textContent = entry.organization;
+          const activity = document.createElement("p");
+          activity.className = "journal-entry-title";
+          activity.textContent = entry.activity;
+          const meta = document.createElement("p");
+          meta.className = "journal-entry-meta";
+          const date = new Date(`${entry.date}T00:00:00`);
+          meta.textContent = `${new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(date)} · ${formatHours(entry.hours)} ${entry.hours === 1 ? "hour" : "hours"} (self-reported)`;
+          card.append(organization, activity, meta);
+
+          if (entry.notes) {
+            const notes = document.createElement("p");
+            notes.className = "journal-entry-notes";
+            notes.textContent = entry.notes;
+            card.append(notes);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "journal-entry-actions";
+          for (const [action, label] of [["edit", "Edit"], ["delete", "Delete"]]) {
+            const button = document.createElement("button");
+            button.className = `journal-entry-action${action === "delete" ? " journal-delete" : ""}`;
+            button.type = "button";
+            button.dataset.entryAction = action;
+            button.dataset.entryId = entry.id;
+            button.textContent = label;
+            actions.append(button);
+          }
+          card.append(actions);
+          return card;
+        }));
+        journalEmptyState.hidden = journalEntries.length > 0;
+        if (journalEntries.length === 0) {
+          journalSummary.textContent = "No service hours logged yet.";
+        } else {
+          const totalHours = journalEntries.reduce((total, entry) => total + entry.hours, 0);
+          journalSummary.textContent = `${journalEntries.length} ${journalEntries.length === 1 ? "experience" : "experiences"} · ${formatHours(totalHours)} self-reported ${totalHours === 1 ? "hour" : "hours"}`;
+        }
+      }
+
+      function getTodayDate() {
+        const today = new Date();
+        const offset = today.getTimezoneOffset();
+        return new Date(today.getTime() - offset * 60_000).toISOString().slice(0, 10);
+      }
+
+      function updateOtherOrganizationField() {
+        const isOther = journalOrganization.value === "__other";
+        journalOtherOrganizationField.hidden = !isOther;
+        journalOtherOrganization.required = isOther;
+        if (!isOther) {
+          journalOtherOrganization.value = "";
+        }
+      }
+
+      function resetJournalForm() {
+        journalForm.reset();
+        editingJournalEntryId = null;
+        journalSubmit.textContent = "Save experience";
+        journalCancel.hidden = true;
+        journalFormStatus.textContent = "";
+        journalDate.max = getTodayDate();
+        updateOtherOrganizationField();
+      }
+
+      function editJournalEntry(entry) {
+        editingJournalEntryId = entry.id;
+        const knownOrganization = Array.from(journalOrganization.options)
+          .some((option) => option.value === entry.organization);
+        journalOrganization.value = knownOrganization ? entry.organization : "__other";
+        updateOtherOrganizationField();
+        if (!knownOrganization) {
+          journalOtherOrganization.value = entry.organization;
+        }
+        journalActivity.value = entry.activity;
+        journalDate.value = entry.date;
+        journalHours.value = String(entry.hours);
+        journalNotes.value = entry.notes;
+        journalSubmit.textContent = "Update experience";
+        journalCancel.hidden = false;
+        journalFormStatus.textContent = "Editing this service entry.";
+        journalActivity.focus();
+        document.querySelector("#journal-page").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      journalEntries = loadJournalEntries();
+      journalDate.max = getTodayDate();
+      renderJournalEntries();
+
+      function getTravelNote(travelOptions) {
+        const notes = {
+          transit: "You rely on public transit: ask the organization for the exact address and check the current bus route and service times before choosing a shift.",
+          car: "You can drive or carpool: confirm parking, drop-off details, and the exact site with the organization.",
+          active: "You walk or bike: confirm the exact site, distance, safe route, and bike parking before committing.",
+          flexible: "Travel is flexible for you: confirm the exact site and compare transit, parking, or active-travel options."
+        };
+        if (travelOptions.length === 0) {
+          return "No transportation option selected. Check the exact location and plan how you'll get there before choosing a shift.";
+        }
+        return travelOptions.map((option) => notes[option]).join(" ");
+      }
+
+      function scoreOpportunity(opportunity, interests, days, times) {
+        const interestMatches = opportunity.interests.filter((interest) => interests.includes(interest)).length;
+        const dayMatches = opportunity.days.filter((day) => days.includes(day)).length;
+        const timeMatches = opportunity.times.filter((time) => times.includes(time)).length;
+
+        return {
+          score: interestMatches * 4 + dayMatches * 2 + timeMatches * 2,
+          interestMatches,
+          scheduleMatches: opportunity.scheduleKnown && dayMatches > 0 && timeMatches > 0
+        };
+      }
+
+      function createResultCard(opportunity, match, travelOptions) {
+        const card = document.createElement("article");
+        card.className = "result-card";
+        const opportunityId = getOpportunityId(opportunity);
+
+        const topLine = document.createElement("div");
+        topLine.className = "result-topline";
+        topLine.innerHTML = `<span class="category-pill">${opportunity.category}</span>`;
+
+        const matchPill = document.createElement("span");
+        matchPill.className = "match-pill";
+        matchPill.textContent = match.interestMatches > 0
+          ? match.scheduleMatches ? "Interest + schedule match" : "Interest match · schedule check"
+          : match.scheduleMatches ? "Schedule match" : "Review details";
+        topLine.append(matchPill);
+
+        const organization = document.createElement("h3");
+        organization.textContent = opportunity.organization;
+
+        const title = document.createElement("p");
+        title.className = "opportunity-title";
+        title.textContent = opportunity.title;
+
+        const description = document.createElement("p");
+        description.className = "result-description";
+        description.textContent = opportunity.description;
+
+        const details = document.createElement("ul");
+        details.className = "detail-list";
+        for (const [label, text] of [
+          ["Schedule:", opportunity.schedule],
+          ["Commitment:", opportunity.commitment],
+          ["Location:", opportunity.location]
+        ]) {
+          const item = document.createElement("li");
+          const detailLabel = document.createElement("strong");
+          detailLabel.textContent = label;
+          const detailText = document.createElement("span");
+          detailText.textContent = text;
+          item.append(detailLabel, detailText);
+          details.append(item);
+        }
+
+        const travelCheck = document.createElement("p");
+        travelCheck.className = "travel-check";
+        travelCheck.textContent = getTravelNote(travelOptions);
+
+        const contactActions = document.createElement("div");
+        contactActions.className = "contact-actions";
+        if (opportunity.email) {
+          const emailLink = document.createElement("a");
+          emailLink.className = "contact-link";
+          emailLink.href = `mailto:${opportunity.email}`;
+          emailLink.textContent = `Email ${opportunity.email}`;
+          contactActions.append(emailLink);
+        }
+        if (opportunity.phone) {
+          const phoneLink = document.createElement("a");
+          phoneLink.className = "contact-link";
+          phoneLink.href = `tel:${opportunity.phone}`;
+          phoneLink.textContent = `Call ${opportunity.phoneLabel || opportunity.phone}`;
+          contactActions.append(phoneLink);
+        }
+        if (contactActions.childElementCount === 0) {
+          const contactHint = document.createElement("p");
+          contactHint.className = "contact-hint";
+          contactHint.textContent = "For current contact information, use the official organization page.";
+          contactActions.append(contactHint);
+        }
+
+        const link = document.createElement("a");
+        link.className = "source-link";
+        link.href = opportunity.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = opportunity.sourceLabel;
+
+        const bookmarkButton = document.createElement("button");
+        bookmarkButton.className = "bookmark-button";
+        bookmarkButton.type = "button";
+        bookmarkButton.dataset.opportunityId = opportunityId;
+        bookmarkButton.setAttribute("aria-pressed", String(bookmarkedOpportunities.has(opportunityId)));
+        bookmarkButton.setAttribute("aria-label", `${bookmarkedOpportunities.has(opportunityId) ? "Remove bookmark for" : "Bookmark"} ${opportunity.title} at ${opportunity.organization}`);
+        bookmarkButton.textContent = bookmarkedOpportunities.has(opportunityId) ? "Saved" : "Save";
+
+        const logButton = document.createElement("button");
+        logButton.className = "log-experience-button";
+        logButton.type = "button";
+        logButton.dataset.opportunityId = opportunityId;
+        logButton.textContent = "Log experience";
+
+        const cardActions = document.createElement("div");
+        cardActions.className = "card-actions";
+        cardActions.append(bookmarkButton, logButton, link);
+
+        card.append(topLine, organization, title, description, details, travelCheck, contactActions, cardActions);
+        return card;
+      }
+
+      function renderResults() {
+        resultsList.replaceChildren(...currentRanked.map(({ opportunity, match }) =>
+          createResultCard(opportunity, match, currentTravelOptions)
+        ));
+        emptyState.hidden = currentRanked.length > 0;
+        if (hasMatched) {
+          document.querySelector("#results-summary").textContent = "Ranked by your interests and the published schedule details. Travel tips are tailored to your selection.";
+        }
+      }
+
+      function renderSavedResults() {
+        const savedOpportunities = opportunities.filter((opportunity) =>
+          bookmarkedOpportunities.has(getOpportunityId(opportunity))
+        );
+        savedResultsList.replaceChildren(...savedOpportunities.map((opportunity) => {
+          const rankedOpportunity = currentRanked.find(({ opportunity: ranked }) =>
+            getOpportunityId(ranked) === getOpportunityId(opportunity)
+          );
+          return createResultCard(
+            opportunity,
+            rankedOpportunity?.match || { interestMatches: 0, scheduleMatches: false, score: 0 },
+            currentTravelOptions
+          );
+        }));
+        savedEmptyState.hidden = savedOpportunities.length > 0;
+        document.querySelector("#saved-summary").textContent = savedOpportunities.length > 0
+          ? `${savedOpportunities.length} saved ${savedOpportunities.length === 1 ? "opportunity" : "opportunities"} · stored in this browser on this device.`
+          : "Your bookmarked opportunities are kept on this device.";
+      }
+
+      updateSavedCount();
+      renderSavedResults();
+
+      const pageViews = new Map([
+        ["home", document.querySelector("#home-page")],
+        ["profile", document.querySelector("#profile-page")],
+        ["map", document.querySelector("#map-page")],
+        ["saved", document.querySelector("#saved-page")],
+        ["journal", document.querySelector("#journal-page")],
+        ["concierge", document.querySelector("#concierge-page")],
+        ["resume-review", document.querySelector("#resume-review-page")]
+      ]);
+
+      function showPage() {
+        const requestedPage = window.location.hash.slice(1);
+        const activePage = pageViews.has(requestedPage) ? requestedPage : "home";
+        for (const [pageName, pageElement] of pageViews) {
+          pageElement.hidden = pageName !== activePage;
+        }
+        for (const link of document.querySelectorAll("[data-page-link]")) {
+          if (link.dataset.pageLink === activePage) {
+            link.setAttribute("aria-current", "page");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        }
+        if (activePage === "map") {
+          requestAnimationFrame(() => {
+            initializeMap();
+            mapInstance?.invalidateSize();
+          });
+        }
+        window.scrollTo(0, 0);
+      }
+
+      function setAssistantStatus(status) {
+        localAIStatus = status;
+        assistantStatus.dataset.ready = String(status.ready);
+        assistantStatus.textContent = status.ready
+          ? `Local AI ready · ${status.model}`
+          : (status.message || "Local AI not connected · private on-device fallback available");
+        assistantStatus.title = status.message || "";
+      }
+
+      async function checkLocalAI() {
+        try {
+          const response = await fetch("/api/status", { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error("Local server status could not be checked.");
+          }
+          const status = await response.json();
+          setAssistantStatus({
+            ready: status.ready === true,
+            model: typeof status.model === "string" ? status.model : "",
+            message: typeof status.message === "string" ? status.message : ""
+          });
+        } catch {
+          setAssistantStatus({
+            ready: false,
+            message: "Start the local server with node server.js to check for Ollama. On-device catalog and checklist fallbacks remain available."
+          });
+        }
+      }
+
+      function appendChatMessage(role, content, sourceOpportunities = []) {
+        const message = document.createElement("div");
+        message.className = "assistant-message";
+        message.dataset.role = role;
+        message.textContent = content;
+        assistantTranscript.append(message);
+        if (sourceOpportunities.length) {
+          const links = document.createElement("div");
+          links.className = "assistant-links";
+          for (const opportunity of sourceOpportunities) {
+            const link = document.createElement("a");
+            link.href = opportunity.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = `${opportunity.organization}: ${opportunity.title} (official source)`;
+            links.append(link);
+          }
+          assistantTranscript.append(links);
+        }
+        assistantTranscript.scrollTop = assistantTranscript.scrollHeight;
+      }
+
+      function findChatSources(answer) {
+        const lowerAnswer = answer.toLocaleLowerCase();
+        const foundOrganizations = new Set();
+        return opportunities.filter((opportunity) => {
+          const organization = opportunity.organization.toLocaleLowerCase();
+          const title = opportunity.title.toLocaleLowerCase();
+          if (!lowerAnswer.includes(organization) && !lowerAnswer.includes(title)) {
+            return false;
+          }
+          const key = `${opportunity.organization}::${opportunity.url}`;
+          if (foundOrganizations.has(key)) {
+            return false;
+          }
+          foundOrganizations.add(key);
+          return true;
+        }).slice(0, 5);
+      }
+
+      function getChatMatches(question, profile = null) {
+        const text = [
+          question,
+          ...(profile?.interests || []),
+          ...(profile?.days || []),
+          ...(profile?.times || [])
+        ].join(" ").toLocaleLowerCase();
+        const stopWords = new Set([
+          "the", "and", "for", "with", "what", "when", "where", "which", "that", "this", "from",
+          "have", "help", "some", "find", "want", "looking", "like", "about", "can", "could",
+          "would", "should", "volunteer", "volunteering", "opportunity", "opportunities", "service",
+          "role", "roles", "listed", "please", "near", "new", "haven", "my", "me", "i", "am",
+          "are", "to", "on", "in", "at", "of", "a", "an", "is", "it"
+        ]);
+        const terms = new Set((text.match(/[a-z0-9]{3,}/g) || []).filter((term) => !stopWords.has(term)));
+        const interestAliases = [
+          { interest: "education", terms: ["tutor", "tutoring", "reading", "literacy", "teach", "teaching", "youth", "student", "kids", "children", "mentor"] },
+          { interest: "food", terms: ["food", "meal", "meals", "pantry", "hunger", "cook", "cooking", "kitchen", "grocery"] },
+          { interest: "environment", terms: ["environment", "garden", "gardening", "park", "parks", "tree", "trees", "green", "outdoors", "nature"] },
+          { interest: "animals", terms: ["animal", "animals", "pet", "pets", "dog", "dogs", "cat", "cats", "shelter"] },
+          { interest: "arts", terms: ["art", "arts", "craft", "crafts", "music", "creative", "making"] },
+          { interest: "health", terms: ["health", "clinic", "wellness", "medical"] },
+          { interest: "community", terms: ["community", "support", "people", "neighbors", "neighborhood"] }
+        ];
+        const requestedInterests = new Set((profile?.interests || []).map((value) => value.toLocaleLowerCase()));
+        for (const { interest, terms: aliases } of interestAliases) {
+          if (aliases.some((alias) => text.includes(alias))) {
+            requestedInterests.add(interest);
+          }
+        }
+        const matches = opportunities.map((opportunity) => {
+          const searchable = [
+            opportunity.organization,
+            opportunity.title,
+            opportunity.category,
+            opportunity.description,
+            opportunity.schedule,
+            opportunity.commitment,
+            opportunity.location,
+            ...opportunity.interests
+          ].join(" ").toLocaleLowerCase();
+          let score = [...terms].reduce((total, term) => total + (searchable.includes(term) ? 1 : 0), 0);
+          score += opportunity.interests.filter((interest) => requestedInterests.has(interest)).length * 2;
+          const wantedDays = profile?.days || [];
+          if (wantedDays.some((day) => opportunity.days.includes(day))) {
+            score += 1;
+          }
+          const wantedTimes = profile?.times || [];
+          if (wantedTimes.some((time) => opportunity.times.includes(time))) {
+            score += 1;
+          }
+          return { opportunity, score };
+        }).filter(({ score }) => score > 0)
+          .sort((first, second) => second.score - first.score || first.opportunity.organization.localeCompare(second.opportunity.organization));
+        if (matches.length) {
+          return matches.slice(0, 3).map(({ opportunity }) => opportunity);
+        }
+        if (/\b(opportunit|volunteer|service|roles?)\b/i.test(question)) {
+          return opportunities.slice(0, 3);
+        }
+        return [];
+      }
+
+      function makeLocalChatReply(question, profile = null) {
+        const matches = getChatMatches(question, profile);
+        const reflectionQuestion = /\b(reflect|reflection|essay|application|email|experience|learned|learning)\b/i.test(question);
+        const parts = [];
+        if (matches.length) {
+          parts.push(`I searched this site's curated catalog (not live openings). These may be worth checking: ${matches.map(({ organization, title }) => `${organization} — ${title}`).join("; ")}. Confirm schedules, eligibility, and current availability with each organization.`);
+        } else {
+          parts.push("I couldn't confidently match that wording to a listing in this site's curated New Haven catalog. Try a specific interest (such as tutoring, food access, animals, or gardening), or check the organization map and official links.");
+        }
+        if (reflectionQuestion) {
+          parts.push("For reflection, start with your own details: What did you do? Who did it help? What surprised or challenged you? What would you do differently next time?");
+        }
+        if (profile?.interests?.length || profile?.days?.length || profile?.times?.length) {
+          parts.push("I considered only the interests and availability you chose to share for this reply. I did not verify commute or accessibility details.");
+        }
+        return { answer: parts.join("\n\n"), sources: matches };
+      }
+
+      function getSharedProfile() {
+        return {
+          interests: getCheckedValues("interest"),
+          days: getCheckedValues("day"),
+          times: getCheckedValues("time"),
+          travel: getCheckedValues("travel")
+        };
+      }
+
+      assistantForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const question = assistantQuestion.value.trim();
+        if (!question) {
+          assistantFormStatus.textContent = "Enter a question first.";
+          return;
+        }
+        const includeContext = document.querySelector("#assistant-include-context").checked;
+        const profile = includeContext ? getSharedProfile() : null;
+        const serviceLog = includeContext ? journalEntries.slice(-20).map((entry) => ({
+          organization: entry.organization,
+          activity: entry.activity,
+          date: entry.date,
+          hours: entry.hours,
+          notes: entry.notes
+        })) : [];
+        appendChatMessage("user", question);
+        chatHistory.push({ role: "user", content: question });
+        assistantQuestion.value = "";
+        assistantSubmit.disabled = true;
+        assistantFormStatus.textContent = "Checking local model…";
+        let reply;
+        try {
+          await checkLocalAI();
+          if (!localAIStatus.ready) {
+            throw new Error("Local model not ready");
+          }
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            body: JSON.stringify({
+              message: question,
+              history: chatHistory.slice(-7, -1),
+              opportunities: opportunities.map(({ organization, title, category, description, schedule, commitment, location, interests }) =>
+                ({ organization, title, category, description, schedule, commitment, location, interests })
+              ),
+              ...(includeContext ? { profile, serviceLog } : {})
+            })
+          });
+          const result = await response.json();
+          if (!response.ok || typeof result.answer !== "string") {
+            throw new Error(result.error || "The local model could not answer.");
+          }
+          reply = { answer: result.answer, sources: findChatSources(result.answer) };
+          assistantFormStatus.textContent = `Answered using the local ${result.model} model. This conversation is only held in this page's memory.`;
+        } catch {
+          reply = makeLocalChatReply(question, profile);
+          assistantFormStatus.textContent = localAIStatus.ready
+            ? "Local AI did not return a response; this is a catalog-based fallback, not an AI answer."
+            : "Showing a catalog-based fallback, not an AI answer. Start node server.js and install Ollama for local AI responses.";
+        }
+        appendChatMessage("assistant", reply.answer, reply.sources);
+        chatHistory.push({ role: "assistant", content: reply.answer });
+        assistantSubmit.disabled = false;
+      });
+
+      document.querySelectorAll("[data-assistant-prompt]").forEach((button) => {
+        button.addEventListener("click", () => {
+          assistantQuestion.value = button.dataset.assistantPrompt;
+          assistantQuestion.focus();
+        });
+      });
+
+      document.querySelector("#assistant-check-model").addEventListener("click", checkLocalAI);
+      document.querySelector("#assistant-clear-chat").addEventListener("click", () => {
+        chatHistory.length = 0;
+        const welcome = document.createElement("div");
+        welcome.className = "assistant-message";
+        welcome.dataset.role = "assistant";
+        welcome.textContent = "Hi! I can help you explore the opportunities listed on this site or think through your own service experiences. I will not write or rewrite resume text, essays, or emails for you.";
+        assistantTranscript.replaceChildren(welcome);
+        assistantFormStatus.textContent = "Conversation cleared from this page.";
+        assistantQuestion.value = "";
+      });
+
+      function normalizeResumeText(text) {
+        return text.toLocaleLowerCase().replace(/\s+/g, " ").trim();
+      }
+
+      function redactResumePersonalInfo(text) {
+        return text
+          .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[REDACTED EMAIL]")
+          .replace(/(^|[^\d])((?:\+?1[\s.-]?)?(?:\(\s*\d{3}\s*\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}(?:\s*(?:ext\.?|x)\s*\d{1,5})?)(?!\d)/gim, "$1[REDACTED PHONE]")
+          .replace(/\b\d{1,6}\s+(?:(?:north|south|east|west|n|s|e|w)\s+)?(?:[A-Z0-9.'#-]+\s+){0,5}(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|court|ct|way|place|pl|highway|hwy|parkway|pkwy)\b(?:\s*,?\s*(?:apt|apartment|suite|ste|unit|#)\s*[A-Z0-9-]+)?/gi, "[REDACTED STREET ADDRESS]");
+      }
+
+      function validateResumeQuotes(review, resumeText) {
+        const resumeTextNormalized = normalizeResumeText(resumeText);
+        let droppedSuggestions = 0;
+        const suggestions = review.suggestions.filter((suggestion) => {
+          const quote = typeof suggestion.resume_quote === "string"
+            ? normalizeResumeText(suggestion.resume_quote)
+            : "";
+          if (!quote || !resumeTextNormalized.includes(quote)) {
+            droppedSuggestions += 1;
+            return false;
+          }
+          return true;
+        }).slice(0, 5);
+        console.log("Resume review suggestions dropped:", droppedSuggestions);
+        const sourceQuote = suggestions.length === 0 ? findServiceResumeQuote(resumeText) : "";
+        const sourceFallback = sourceQuote
+          ? {
+              resume_quote: sourceQuote,
+              issue: "Your line identifies a service experience, and you can make your contribution clearer by adding detail about your role.",
+              reflection_question: "What did you personally do, whom did you help, and how much time did you contribute?",
+              example_bullet: "More detail needed: Add only specific details you can verify."
+            }
+          : null;
+        return {
+          ...review,
+          suggestions: sourceFallback ? [sourceFallback] : suggestions,
+          usedSourceFallback: Boolean(sourceFallback)
+        };
+      }
+
+      function findRelatedServiceLogDetails(suggestion, resumeText) {
+        const normalizedResume = normalizeResumeText(resumeText);
+        const normalizedQuote = normalizeResumeText(suggestion.resume_quote);
+        const quoteStart = normalizedResume.indexOf(normalizedQuote);
+        if (quoteStart < 0 || !normalizedQuote) {
+          return [];
+        }
+        const contextStart = Math.max(0, quoteStart - 500);
+        const contextEnd = quoteStart + normalizedQuote.length + 500;
+        const nearbyResume = normalizedResume.slice(contextStart, contextEnd);
+        const detailsByOrganization = new Map();
+        for (const entry of journalEntries) {
+          const organization = entry.organization.trim();
+          const normalizedOrganization = normalizeResumeText(organization);
+          if (!normalizedOrganization || !nearbyResume.includes(normalizedOrganization)) {
+            continue;
+          }
+          const current = detailsByOrganization.get(normalizedOrganization) || {
+            organization,
+            activities: new Set(),
+            dates: new Set(),
+            notes: new Set(),
+            hours: 0
+          };
+          current.activities.add(entry.activity.trim());
+          if (entry.date) {
+            current.dates.add(entry.date);
+          }
+          if (entry.notes.trim()) {
+            current.notes.add(entry.notes.trim());
+          }
+          current.hours += entry.hours;
+          detailsByOrganization.set(normalizedOrganization, current);
+        }
+        return [...detailsByOrganization.values()].map(({ organization, activities, dates, notes, hours }) => ({
+          organization,
+          activities: [...activities],
+          dates: [...dates].sort(),
+          notes: [...notes].slice(0, 3),
+          hours
+        }));
+      }
+
+      function findServiceResumeQuote(resumeText) {
+        const servicePattern = /\b(?:volunteer(?:ing)?|community service|service project|tutor(?:ing)?|food pantry|food drive|nonprofit|non-profit|charity|mentor(?:ing)?|Habitat for Humanity|Special Olympics)\b/i;
+        const candidate = resumeText
+          .split(/(?<=[.!?])\s+|\n+/)
+          .find((fragment) => servicePattern.test(fragment));
+        if (!candidate) {
+          return "";
+        }
+        const trimmed = candidate.trim();
+        if (trimmed.length <= 1_200) {
+          return trimmed;
+        }
+        const keywordIndex = trimmed.search(servicePattern);
+        return trimmed.slice(Math.max(0, keywordIndex - 500), keywordIndex + 700).trim();
+      }
+
+      function compareServiceLogWithResume(resumeText) {
+        const normalizedResume = normalizeResumeText(resumeText);
+        const unmatchedEntries = journalEntries.filter((entry) => {
+          const organization = normalizeResumeText(entry.organization);
+          return organization && !normalizedResume.includes(organization);
+        });
+        const totalsByOrganization = new Map();
+        for (const entry of unmatchedEntries) {
+          const key = normalizeResumeText(entry.organization);
+          const current = totalsByOrganization.get(key) || {
+            organization: entry.organization.trim(),
+            hours: 0
+          };
+          current.hours += entry.hours;
+          totalsByOrganization.set(key, current);
+        }
+        return {
+          experienceCount: unmatchedEntries.length,
+          organizations: [...totalsByOrganization.values()]
+        };
+      }
+
+      function createResumeListItems(items) {
+        return items.map((item) => {
+          const listItem = document.createElement("li");
+          listItem.textContent = item;
+          return listItem;
+        });
+      }
+
+      function renderResumeFeedback(review, resumeText) {
+        currentResumeFeedback = review;
+        const logComparison = compareServiceLogWithResume(resumeText);
+        resumeSummary.textContent = review.summary;
+        resumeLogCount.textContent =
+          `You have ${logComparison.experienceCount} logged ${logComparison.experienceCount === 1 ? "experience" : "experiences"} not on your resume.`;
+
+        resumeLogSection.hidden = journalEntries.length === 0;
+        if (journalEntries.length) {
+          const logItems = logComparison.organizations.length
+            ? logComparison.organizations.map(({ organization, hours }) =>
+                `${organization}: ${formatHours(hours)} logged ${hours === 1 ? "hour" : "hours"} (self-reported), not on your resume.`
+              )
+            : ["All organizations in your service log appear in your resume text."];
+          resumeLogItems.replaceChildren(...createResumeListItems(logItems));
+        } else {
+          resumeLogItems.replaceChildren();
+        }
+
+        const suggestionCards = review.suggestions.slice(0, 5).map((suggestion) => {
+          const card = document.createElement("article");
+          card.className = "resume-suggestion-card";
+          const needsMoreDetail = suggestion.example_bullet.startsWith("More detail needed:");
+          const fields = [
+            ["Your line:", suggestion.resume_quote, "resume-suggestion-quote"],
+            ["What's missing:", suggestion.issue, ""],
+            ["Ask yourself:", suggestion.reflection_question, ""]
+          ];
+          if (!needsMoreDetail) {
+            fields.push(["Example to adapt:", `• ${suggestion.example_bullet}`, "resume-example-bullet"]);
+          } else {
+            const loggedDetails = findRelatedServiceLogDetails(suggestion, resumeText);
+            for (const { organization, activities, dates, notes, hours } of loggedDetails) {
+              const dateRange = dates.length
+                ? `; logged ${dates.length === 1 ? "on" : "between"} ${dates[0]}${dates.length > 1 ? ` and ${dates.at(-1)}` : ""}`
+                : "";
+              const noteText = notes.length ? `; your notes: ${notes.join(" | ")}` : "";
+              fields.push([
+                "From your service log (self-reported):",
+                `${organization}: ${activities.join("; ")}; ${formatHours(hours)} logged ${hours === 1 ? "hour" : "hours"}${dateRange}${noteText}. If accurate, consider whether these details belong in your own wording.`,
+                "resume-example-bullet"
+              ]);
+            }
+          }
+          for (const [label, value, extraClass] of fields) {
+            const heading = document.createElement("strong");
+            heading.textContent = label;
+            const text = document.createElement("p");
+            text.textContent = value;
+            if (extraClass) {
+              text.className = extraClass;
+            }
+            card.append(heading, text);
+          }
+          return card;
+        });
+        resumeSuggestions.replaceChildren(...suggestionCards);
+        resumeSuggestionsSection.hidden = suggestionCards.length === 0;
+        resumeResults.hidden = false;
+      }
+
+      function clearResumeFeedback() {
+        currentResumeFeedback = null;
+        resumeResults.hidden = true;
+        resumeSummary.textContent = "";
+        resumeLogCount.textContent = "";
+        resumeLogItems.replaceChildren();
+        resumeSuggestions.replaceChildren();
+        resumeLogSection.hidden = true;
+        resumeSuggestionsSection.hidden = true;
+      }
+
+      resumeTalkThrough.addEventListener("click", () => {
+        if (!currentResumeFeedback) {
+          return;
+        }
+        const suggestionContext = currentResumeFeedback.suggestions.map((suggestion) =>
+          [
+            `Your line: ${suggestion.resume_quote}`,
+            `What's missing: ${suggestion.issue}`,
+            `Ask yourself: ${suggestion.reflection_question}`,
+            suggestion.example_bullet.startsWith("More detail needed:")
+              ? ""
+              : `Example to adapt: ${suggestion.example_bullet}`
+          ].filter(Boolean).join("\n")
+        );
+        assistantQuestion.value = [
+          "Help me think through this feedback on the volunteering/service part of my resume. Ask reflection questions and do not write or rewrite resume text.",
+          `Summary: ${currentResumeFeedback.summary}`,
+          ...suggestionContext
+        ].filter(Boolean).join("\n\n").slice(0, 2500);
+        assistantFormStatus.textContent = "Resume feedback is in the message box. Review it, then choose Ask the service coach to share it with local Ollama.";
+        window.location.hash = "concierge";
+        requestAnimationFrame(() => assistantQuestion.focus());
+      });
+
+      function extractPageText(items) {
+        const lines = [];
+        let lineItems = [];
+        let previousBaseline = null;
+        let previousHasEOL = false;
+        const finishLine = () => {
+          const line = lineItems.join(" ").replace(/\s+/g, " ").trim();
+          if (line) {
+            lines.push(line);
+          }
+          lineItems = [];
+        };
+        for (const item of items) {
+          if (typeof item.str !== "string" || !item.str.trim()) {
+            continue;
+          }
+          const baseline = Number.isFinite(item.transform?.[5]) ? item.transform[5] : null;
+          if (lineItems.length && (
+            previousHasEOL ||
+            (baseline !== null && previousBaseline !== null && Math.abs(baseline - previousBaseline) > 3)
+          )) {
+            finishLine();
+          }
+          lineItems.push(item.str);
+          previousBaseline = baseline;
+          previousHasEOL = Boolean(item.hasEOL);
+          if (item.hasEOL) {
+            finishLine();
+            previousBaseline = null;
+            previousHasEOL = false;
+          }
+        }
+        finishLine();
+        return lines.join("\n");
+      }
+
+      async function extractPdfText(file) {
+        if (!window.pdfjsLib) {
+          throw new Error("The PDF text-extraction library did not load. Check your internet connection and reload the page.");
+        }
+        if (file.size > MAX_RESUME_FILE_BYTES) {
+          throw new Error("The PDF is larger than 8 MB. Choose a smaller file.");
+        }
+        if (file.type !== "application/pdf" && !file.name.toLocaleLowerCase().endsWith(".pdf")) {
+          throw new Error("Choose a PDF file.");
+        }
+        const loadingTask = window.pdfjsLib.getDocument({
+          data: await file.arrayBuffer(),
+          isEvalSupported: false
+        });
+        let documentProxy;
+        try {
+          documentProxy = await loadingTask.promise;
+          if (documentProxy.numPages > MAX_RESUME_PAGES) {
+            throw new Error("This PDF has more than 30 pages. Choose a shorter document.");
+          }
+          const pagesText = [];
+          let characterCount = 0;
+          for (let pageNumber = 1; pageNumber <= documentProxy.numPages; pageNumber += 1) {
+            const page = await documentProxy.getPage(pageNumber);
+            const content = await page.getTextContent();
+            const text = extractPageText(content.items);
+            characterCount += text.length;
+            if (characterCount > MAX_RESUME_TEXT_LENGTH) {
+              throw new Error("The extracted text is longer than 28,000 characters. Choose a shorter or more focused PDF.");
+            }
+            if (text) {
+              pagesText.push(text);
+            }
+          }
+          if (!pagesText.length) {
+            throw new Error("No selectable text was found. Scanned/image-only PDFs are not supported; use a text-based PDF.");
+          }
+          return pagesText.join("\n");
+        } finally {
+          if (documentProxy) {
+            await documentProxy.destroy();
+          } else {
+            await loadingTask.destroy();
+          }
+        }
+      }
+
+      function showResumePasteFallback() {
+        preparedResumeText = "";
+        resumeControls.hidden = false;
+        resumePasteField.hidden = false;
+        resumeWarning.hidden = false;
+        resumeWarning.textContent = "We couldn't read this PDF well. Try a text-based PDF or paste your resume text instead.";
+        resumeTextInput.value = "";
+        resumeSubmit.disabled = true;
+        resumeStatus.textContent = "Paste your resume text to continue.";
+      }
+
+      resumeFile.addEventListener("change", async () => {
+        const file = resumeFile.files?.[0];
+        clearResumeFeedback();
+        if (!file) {
+          preparedResumeText = "";
+          resumeControls.hidden = true;
+          resumeStatus.textContent = "Choose a text-based PDF to get volunteer-focused feedback.";
+          return;
+        }
+
+        preparedResumeText = "";
+        resumeControls.hidden = false;
+        resumePasteField.hidden = true;
+        resumeWarning.hidden = true;
+        resumeTextInput.value = "";
+        resumeSubmit.disabled = true;
+        resumeFile.disabled = true;
+        resumeStatus.textContent = "Extracting selectable text in your browser…";
+        try {
+          const extractedText = redactResumePersonalInfo(await extractPdfText(file)).trim();
+          if (extractedText.length < 200) {
+            showResumePasteFallback();
+            return;
+          }
+          preparedResumeText = extractedText;
+          resumeSubmit.disabled = false;
+          resumeStatus.textContent = "Your text is ready. Click Get feedback to send it to local Ollama.";
+        } catch (error) {
+          console.warn("Resume PDF text extraction failed:", error);
+          showResumePasteFallback();
+        } finally {
+          resumeFile.disabled = false;
+        }
+      });
+
+      resumeTextInput.addEventListener("input", () => {
+        preparedResumeText = redactResumePersonalInfo(resumeTextInput.value).trim();
+        if (preparedResumeText !== resumeTextInput.value) {
+          resumeTextInput.value = preparedResumeText;
+        }
+        resumeSubmit.disabled = !preparedResumeText;
+      });
+
+      resumeSubmit.addEventListener("click", async () => {
+        const resumeText = redactResumePersonalInfo(preparedResumeText || resumeTextInput.value).trim();
+        if (!resumeText) {
+          resumeStatus.textContent = "Paste or enter resume text before requesting feedback.";
+          return;
+        }
+        preparedResumeText = resumeText;
+        resumeSubmit.disabled = true;
+        clearResumeFeedback();
+        resumeStatus.textContent = "Checking the local model…";
+        try {
+          await checkLocalAI();
+          if (!localAIStatus.ready) {
+            throw new Error("Local Ollama is unavailable. Start it and make sure the configured model is installed, then try again.");
+          }
+          resumeStatus.textContent = "Sending redacted text to local Ollama…";
+          const response = await fetch("/api/resume-review", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            body: JSON.stringify({ resumeText })
+          });
+          const result = await response.json();
+          if (!response.ok || !result.review) {
+            throw new Error(result.error || "The local model could not provide feedback. Please try again.");
+          }
+          const feedback = validateResumeQuotes(result.review, resumeText);
+          renderResumeFeedback(feedback, resumeText);
+          resumeStatus.textContent = feedback.usedSourceFallback
+            ? "AI suggestions couldn't be matched to your text, so a source-based reflection prompt is shown instead. Resume text was not stored."
+            : "Feedback is ready. Only the edited, redacted text was sent to local Ollama; it was not stored.";
+        } catch (error) {
+          resumeStatus.textContent = error.message || "Feedback could not be generated. Please try again.";
+        } finally {
+          resumeSubmit.disabled = !preparedResumeText;
+        }
+      });
+
+      document.querySelector("#resume-clear").addEventListener("click", () => {
+        clearResumeFeedback();
+        resumeControls.hidden = true;
+        resumePasteField.hidden = true;
+        resumeWarning.hidden = true;
+        preparedResumeText = "";
+        resumeTextInput.value = "";
+        resumeFile.value = "";
+        resumeSubmit.disabled = true;
+        resumeStatus.textContent = "Resume text and feedback have been cleared from this page.";
+      });
+
+      if (!pageViews.has(window.location.hash.slice(1))) {
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#home`);
+      }
+      window.addEventListener("hashchange", showPage);
+      showPage();
+      checkLocalAI();
+
+      function openJournalForOpportunity(opportunity) {
+        resetJournalForm();
+        journalOrganization.value = opportunity.organization;
+        updateOtherOrganizationField();
+        journalActivity.value = opportunity.title;
+        window.location.hash = "journal";
+        requestAnimationFrame(() => journalDate.focus());
+      }
+
+      function handleLogExperienceClick(event) {
+        const button = event.target.closest(".log-experience-button");
+        if (!button) {
+          return;
+        }
+        const opportunity = opportunities.find(({ organization, title }) =>
+          `${organization}::${title}` === button.dataset.opportunityId
+        );
+        if (!opportunity) {
+          journalStorageStatus.textContent = "That opportunity could not be found. Open the service log to add an entry manually.";
+          return;
+        }
+        openJournalForOpportunity(opportunity);
+      }
+
+      resultsList.addEventListener("click", handleLogExperienceClick);
+      savedResultsList.addEventListener("click", handleLogExperienceClick);
+
+      journalOrganization.addEventListener("change", updateOtherOrganizationField);
+      journalCancel.addEventListener("click", resetJournalForm);
+
+      journalForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const organization = journalOrganization.value === "__other"
+          ? journalOtherOrganization.value.trim()
+          : journalOrganization.value;
+        const activity = journalActivity.value.trim();
+        if (!organization || !activity) {
+          journalFormStatus.textContent = "Enter an organization and activity to save this experience.";
+          return;
+        }
+
+        const existingIndex = journalEntries.findIndex((entry) => entry.id === editingJournalEntryId);
+        if (editingJournalEntryId && existingIndex === -1) {
+          journalFormStatus.textContent = "This service entry could not be found. Refresh the page and try again.";
+          return;
+        }
+        const entry = {
+          id: editingJournalEntryId || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          organization,
+          activity,
+          date: journalDate.value,
+          hours: Number(journalHours.value),
+          notes: journalNotes.value.trim()
+        };
+        const previousEntry = existingIndex >= 0 ? journalEntries[existingIndex] : null;
+        if (existingIndex >= 0) {
+          journalEntries[existingIndex] = entry;
+        } else {
+          journalEntries.unshift(entry);
+        }
+
+        if (!persistJournalEntries()) {
+          if (existingIndex >= 0) {
+            journalEntries[existingIndex] = previousEntry;
+          } else {
+            journalEntries.shift();
+          }
+          return;
+        }
+        renderJournalEntries();
+        resetJournalForm();
+        journalFormStatus.textContent = previousEntry
+          ? "Your service entry was updated."
+          : "Your experience was added to this device's service log.";
+      });
+
+      journalEntriesContainer.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-entry-action]");
+        if (!button) {
+          return;
+        }
+        const index = journalEntries.findIndex((entry) => entry.id === button.dataset.entryId);
+        if (index === -1) {
+          journalStorageStatus.textContent = "That service entry could not be found.";
+          return;
+        }
+        if (button.dataset.entryAction === "edit") {
+          editJournalEntry(journalEntries[index]);
+          return;
+        }
+        if (button.dataset.entryAction === "delete") {
+          const [removedEntry] = journalEntries.splice(index, 1);
+          if (!persistJournalEntries()) {
+            journalEntries.splice(index, 0, removedEntry);
+            return;
+          }
+          if (editingJournalEntryId === removedEntry.id) {
+            resetJournalForm();
+          }
+          renderJournalEntries();
+          journalFormStatus.textContent = "The service entry was deleted.";
+        }
+      });
+
+      document.querySelector("#clear-saved").addEventListener("click", () => {
+        if (bookmarkedOpportunities.size === 0) {
+          savedStatus.textContent = "There are no saved opportunities to clear.";
+          return;
+        }
+        const previousBookmarks = new Set(bookmarkedOpportunities);
+        bookmarkedOpportunities.clear();
+        if (!persistBookmarks()) {
+          previousBookmarks.forEach((opportunityId) => bookmarkedOpportunities.add(opportunityId));
+        }
+        updateSavedCount();
+        renderResults();
+        renderSavedResults();
+      });
+
+      function handleBookmarkClick(event) {
+        const button = event.target.closest(".bookmark-button");
+        if (!button) {
+          return;
+        }
+        const opportunityId = button.dataset.opportunityId;
+        const wasBookmarked = bookmarkedOpportunities.has(opportunityId);
+        if (wasBookmarked) {
+          bookmarkedOpportunities.delete(opportunityId);
+        } else {
+          bookmarkedOpportunities.add(opportunityId);
+        }
+        if (!persistBookmarks()) {
+          savedStatus.textContent = "Bookmark changes could not be saved in this browser.";
+          if (wasBookmarked) {
+            bookmarkedOpportunities.add(opportunityId);
+          } else {
+            bookmarkedOpportunities.delete(opportunityId);
+          }
+        }
+        updateSavedCount();
+        renderResults();
+        renderSavedResults();
+      }
+
+      resultsList.addEventListener("click", handleBookmarkClick);
+      savedResultsList.addEventListener("click", handleBookmarkClick);
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const interests = getCheckedValues("interest");
+        const days = getCheckedValues("day");
+        const times = getCheckedValues("time");
+
+        if (interests.length === 0 || days.length === 0 || times.length === 0) {
+          errorMessage.textContent = "Choose at least one interest, day, and time to get your matches.";
+          return;
+        }
+
+        errorMessage.textContent = "";
+        currentTravelOptions = getCheckedValues("travel");
+        currentRanked = opportunities
+          .map((opportunity) => ({
+            opportunity,
+            match: scoreOpportunity(opportunity, interests, days, times)
+          }))
+          .sort((first, second) => second.match.score - first.match.score);
+        hasMatched = true;
+        renderResults();
+      });
+
+      form.addEventListener("change", () => {
+        errorMessage.textContent = "";
+      });
+    </script>
+  </body>
+</html>
