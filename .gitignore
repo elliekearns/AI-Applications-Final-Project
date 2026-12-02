@@ -1,0 +1,37 @@
+# Dependencies and local deployment metadata
+node_modules/
+.vercel/
+
+# OS metadata
+.DS_Store
+
+# Environment files
+.env
+.env.*
+*.env
+
+# Common secret and credential files
+**/*secret*
+**/*credential*
+**/*password*
+**/*passwd*
+**/*api-key*
+**/*api_key*
+**/*apikey*
+**/*token*
+**/secrets/
+**/credentials/
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+
+# Cloud service-account credentials
+service-account*.json
+credentials.json
