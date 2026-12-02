@@ -10,10 +10,13 @@ access.
 ## Files
 
 - [`index.html`](./index.html) — self-contained, responsive matching prototype.
-- [`server.js`](./server.js) — optional loopback-only server for same-computer
-  Ollama AI requests.
-- [`server.test.js`](./server.test.js) — focused Node built-in tests for the
-  local API and data handling.
+- [`api/chat.js`](./api/chat.js) and
+  [`api/resume-review.js`](./api/resume-review.js) — Vercel serverless AI
+  endpoints.
+- [`lib/openrouter.js`](./lib/openrouter.js) — Responses API configuration,
+  prompts, access-code check, and resume validation.
+- [`test/api.test.js`](./test/api.test.js) — focused Node built-in API tests.
+- [`README.md`](./README.md) — local setup and Vercel deployment instructions.
 - [`AGENT.md`](./AGENT.md) — project decisions, verified starter listings,
   limitations, assumptions, and open questions.
 - [`project_brainstorming.md`](./project_brainstorming.md) — current concept and
@@ -31,10 +34,9 @@ HTML documents.
 ## Current prototype
 
 The existing matching, map, bookmarks, service log, and resource pages can be
-opened directly from `index.html`. For the AI pages, run `node server.js` in
-the project folder and browse to `http://127.0.0.1:4173`. Node is the only
-runtime dependency; no npm install is required. A student can select
-interests, available days, usual time windows, and multiple travel options.
+opened directly from `index.html`. For AI locally, create `.env.local` with
+`OPENROUTER_API_KEY` and `ACCESS_CODE`, then run `npx vercel dev`. A student can
+select interests, available days, usual time windows, and multiple travel options.
 The page ranks 25 volunteer listings from 20 organizations based on interests
 and published schedule overlap. Each result includes organization details, a
 source link, and travel checks tailored to selected options.
@@ -47,24 +49,22 @@ openings and coaches reflection rather than writing complete essays or emails.
 Chat history is held only in page memory. Profile details and service-log
 entries are excluded unless the student selects the per-reply option.
 
-For generative responses, install Ollama separately and download the default
-model with `ollama pull qwen2.5:3b`, then run `node server.js`. The app checks
-Ollama on `127.0.0.1:11434`; it never sends prompts, resume text, or service
-history to a hosted AI provider. The Node server binds only to `127.0.0.1` and
-does not log or persist request bodies. If the server, Ollama, or model is
-unavailable, the Service Coach switches to a keyword-based catalog helper and
-labels it as not AI-generated.
+AI requests use OpenRouter's OpenAI-compatible Responses API with the
+`openai/gpt-4o-mini` model configured once in `lib/openrouter.js`. Requests
+require an `ACCESS_CODE` and `OPENROUTER_API_KEY` configured in the environment.
+The serverless functions use `store: false` and do not log or persist request
+content. User text is sent to OpenRouter and its selected model provider.
 
-Resume Review takes text-based PDFs (maximum 8 MB, 30 pages, and 28,000
+Resume Review takes text-based PDFs (maximum 8 MB, 30 pages, and 15,000
 characters). PDF.js extracts text in the browser and the page redacts detected
 email addresses, phone numbers, and street addresses. Extracted text stays in
 page memory and is not shown for manual review; nothing is sent until students
 choose **Get feedback**. If extraction returns under 200 characters, the page
 asks them to use a text-based PDF or paste resume text. Only redacted text is
-sent to local Ollama; neither the PDF nor service-log data is sent, and resume
-text is not stored by the page or server.
+sent after the student provides the access code; neither the PDF nor
+service-log data is sent, and resume text is not stored by this site.
 
-The local model returns a summary and up to five volunteer-focused suggestions,
+The model returns a summary and up to three volunteer-focused suggestions,
 each with an exact quote, feedback, a reflection question, and an example
 resume bullet. Example bullets are prompted to improve and rephrase the quoted
 line rather than repeat it, and to add relevant actions, audience, frequency,
@@ -79,9 +79,9 @@ PDF text is grouped into lines before analysis and the quoted resume line keeps
 its line breaks in the feedback card. If an example is unavailable, the generic
 fallback is not displayed as an example; relevant nearby organization/activity
 details from the local service log can be shown as self-reported context. Service
-log details remain browser-only and are not sent to Ollama for resume review.
+log details remain browser-only and are not sent for resume review.
 Strengths remain in the JSON response but are not displayed. Students are asked to verify each example
-before adapting it. The server requests Ollama JSON output, safely
+before adapting it. The server requests strict JSON-schema output, safely
 validates it, caps generated output, and reports timeouts clearly. It retries
 once for malformed output, missing suggestions, unmatched resume quotes, or
 third-person phrasing. A structurally valid second response is returned even
@@ -228,23 +228,21 @@ and the expanded brainstorm in [`project_brainstorming.md`](./project_brainstorm
 - Checked the listed role and schedule details against New Haven Reads and
   DESK's published volunteer pages on November 14, 2026.
 - Updated the project notes and brainstorm to match the current direction.
-- Added the Service Coach and Resume Review pages. Both support same-computer
-  Ollama only, with clearly labeled local deterministic alternatives when the
-  model is unavailable.
+- Migrated the Service Coach and Resume Review from local generation to
+  access-code-protected Vercel functions using OpenRouter's Responses API.
 - Added a Welcome landing page with cards linking to every website resource.
   The shared oversized slogan is no longer repeated on subpages.
 - Added browser-side PDF text extraction with file/page/text limits, required
   consent, optional service-log context, structured text-only result rendering,
   and clear-results controls. PDF contents and chat history are not persisted.
-- Added the loopback-only `server.js` API and seven focused Node tests covering
-  same-origin rejection, exact model readiness, local model requests, resume
-  evidence filtering, response validation, and app serving.
+- Added Vercel API handlers and focused Node tests for same-origin rejection,
+  access-code checks, request limits, Responses API calls, and resume evidence
+  filtering.
 - Validated browser fallback matching and official source links. Tested a
   sample text-based PDF: evidence was extracted and shown in the non-AI
   checklist without sending resume text to the server.
-- Confirmed local Ollama `qwen2.5:3b` is installed and responding. Tested live
-  service-coach generation and resume review; resume example bullets are based
-  only on text the student submits, not service-log entries.
+- Added local Vercel CLI setup, deployment instructions, and ignored
+  environment files. No API credentials are stored in the repository.
 
 ## Next steps
 
@@ -261,7 +259,7 @@ and the expanded brainstorm in [`project_brainstorming.md`](./project_brainstorm
    static or use a backend/catalog-management workflow.
 8. Resolve event-interest ranking and student/group coordination scope before
    building user accounts or messaging.
-9. Keep Ollama running locally for generative responses. On this computer,
-   `qwen2.5:3b` was confirmed available on November 27, 2026.
-10. Run `node --test server.test.js` before changes to the local API; verify
+9. Configure `OPENROUTER_API_KEY` and `ACCESS_CODE` in local/Vercel
+   environments before testing hosted AI requests.
+10. Run `npm test` before changes to the API; verify
     keyboard/screen-reader usability and current data before a public demo.

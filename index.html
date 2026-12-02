@@ -1527,7 +1527,7 @@
               </a>
             </div>
 
-            <p class="welcome-resource-note">Listings are a starting point, not live placement confirmations. Check current availability, eligibility, and location directly with each organization. Resume feedback uses Ollama on this computer only when you choose Get feedback; only the redacted resume text is sent, and it is not stored.</p>
+            <p class="welcome-resource-note">Listings are a starting point, not live placement confirmations. Check current availability, eligibility, and location directly with each organization. AI features require an access code. Redacted resume text is sent to OpenRouter using an OpenAI model only after you choose Get feedback; it is not stored by this site.</p>
             <div class="welcome-dwight">
           <section class="panel map-section">
             <div class="map-heading">
@@ -1816,12 +1816,16 @@
               </div>
             </div>
             <div class="assistant-toolbar">
-              <p class="assistant-status" id="assistant-model-status" role="status" aria-live="polite">Checking for a private local AI model…</p>
-              <button class="assistant-secondary-button" id="assistant-check-model" type="button">Check local AI</button>
+              <p class="assistant-status" id="assistant-model-status" role="status" aria-live="polite">Enter the site access code to use the AI service coach.</p>
               <button class="assistant-secondary-button" id="assistant-clear-chat" type="button">Clear conversation</button>
             </div>
+            <div class="journal-field">
+              <label for="assistant-access-code">AI access code</label>
+              <input class="ai-access-code" id="assistant-access-code" type="password" maxlength="128" autocomplete="off">
+              <p class="ai-access-status" role="status" aria-live="polite">The code is checked by the server and is kept only in this page's memory.</p>
+            </div>
             <div class="journal-notice">
-              When Ollama is running on this computer, the coach uses that local model; this app does not send prompts or personal history to an online AI provider. If no model is installed, an on-device catalog helper offers simple matching and reflection prompts. Recommendations use this site's curated listings, not live openings.
+              The coach sends your question to OpenRouter using an OpenAI model. Your access code is not sent to the model. Recommendations use this site's curated listings, not live openings.
             </div>
             <div class="assistant-examples" aria-label="Example questions">
               <button class="assistant-example" type="button" data-assistant-prompt="I enjoy tutoring and can volunteer on Saturday mornings. What listed roles might fit?">Find tutoring roles</button>
@@ -1833,10 +1837,10 @@
             </div>
             <form class="assistant-form" id="assistant-form">
               <label class="sr-only" for="assistant-question">Your question</label>
-              <textarea id="assistant-question" name="question" maxlength="2500" required placeholder="Ask about listed opportunities, fit, or reflection…"></textarea>
+              <textarea id="assistant-question" name="question" maxlength="2000" required placeholder="Ask about listed opportunities, fit, or reflection…"></textarea>
               <label class="assistant-option">
                 <input id="assistant-include-context" type="checkbox">
-                <span>Include my selected interests/schedule and service-log entries for this reply. Personal details remain on this computer with the local model; nothing is saved to a conversation history.</span>
+                <span>Include my selected interests/schedule and service-log entries for this reply. They will be sent with this request and are not saved by this site.</span>
               </label>
               <div class="assistant-form-actions">
                 <button class="assistant-submit" id="assistant-submit" type="submit">Ask the service coach</button>
@@ -1854,8 +1858,13 @@
                 <p>Get brief feedback on the volunteering and service part of your resume.</p>
               </div>
             </div>
+            <div class="journal-field">
+              <label for="resume-access-code">AI access code</label>
+              <input class="ai-access-code" id="resume-access-code" type="password" maxlength="128" autocomplete="off">
+              <p class="ai-access-status" role="status" aria-live="polite">The code is checked by the server and is kept only in this page's memory.</p>
+            </div>
             <div class="journal-notice">
-              PDF.js extracts text in your browser and automatically redacts detected email addresses, phone numbers, and street addresses. The PDF itself is never sent to the server. Choose Get feedback to send the redacted text only to Ollama on this computer; your resume is not stored.
+              PDF.js extracts text in your browser and automatically redacts detected email addresses, phone numbers, and street addresses. The PDF itself is never sent to the server. Choose Get feedback to send the redacted text to OpenRouter using an OpenAI model; the resume is not stored by this site.
             </div>
             <div class="resume-form">
               <div class="journal-field">
@@ -1867,7 +1876,7 @@
                 <p class="resume-warning" id="resume-warning" role="status" hidden></p>
                 <div class="journal-field" id="resume-paste-field" hidden>
                   <label for="resume-text">Paste your resume text</label>
-                  <textarea class="resume-textarea" id="resume-text" maxlength="28000" rows="8" placeholder="Paste the volunteering/service part or your resume text here."></textarea>
+                  <textarea class="resume-textarea" id="resume-text" maxlength="15000" rows="8" placeholder="Paste the volunteering/service part or your resume text here."></textarea>
                 </div>
                 <div class="assistant-form-actions">
                   <button class="assistant-submit" id="resume-submit" type="button" disabled>Get feedback</button>
@@ -1889,7 +1898,7 @@
                   <div class="resume-suggestions" id="resume-suggestions"></div>
                 </section>
                 <button class="assistant-submit" id="resume-talk-through" type="button">Talk this through</button>
-                <p class="resume-feedback-footer">AI-generated feedback and examples. Verify every detail before using. Your resume is not stored.</p>
+                <p class="resume-feedback-footer">AI feedback is generated by OpenAI. Your resume is not stored by this site.</p>
               </div>
             </div>
           </section>
@@ -2357,7 +2366,7 @@
       const resumeTalkThrough = document.querySelector("#resume-talk-through");
       const MAX_RESUME_FILE_BYTES = 8 * 1024 * 1024;
       const MAX_RESUME_PAGES = 30;
-      const MAX_RESUME_TEXT_LENGTH = 28_000;
+      const MAX_RESUME_TEXT_LENGTH = 15_000;
       const chatHistory = [];
       let journalEntries = [];
       let editingJournalEntryId = null;
@@ -2365,7 +2374,7 @@
       let currentTravelOptions = [];
       let hasMatched = false;
       let mapInstance = null;
-      let localAIStatus = { ready: false, message: "Local AI status has not been checked." };
+      let aiAccessCode = "";
       let currentResumeFeedback = null;
       let preparedResumeText = "";
 
@@ -2886,34 +2895,25 @@
         window.scrollTo(0, 0);
       }
 
-      function setAssistantStatus(status) {
-        localAIStatus = status;
-        assistantStatus.dataset.ready = String(status.ready);
-        assistantStatus.textContent = status.ready
-          ? `Local AI ready · ${status.model}`
-          : (status.message || "Local AI not connected · private on-device fallback available");
-        assistantStatus.title = status.message || "";
-      }
-
-      async function checkLocalAI() {
-        try {
-          const response = await fetch("/api/status", { cache: "no-store" });
-          if (!response.ok) {
-            throw new Error("Local server status could not be checked.");
+      document.querySelectorAll(".ai-access-code").forEach((input) => {
+        input.addEventListener("input", () => {
+          aiAccessCode = input.value;
+          for (const otherInput of document.querySelectorAll(".ai-access-code")) {
+            if (otherInput !== input) {
+              otherInput.value = aiAccessCode;
+            }
           }
-          const status = await response.json();
-          setAssistantStatus({
-            ready: status.ready === true,
-            model: typeof status.model === "string" ? status.model : "",
-            message: typeof status.message === "string" ? status.message : ""
+          const message = aiAccessCode
+            ? "Access code entered. The server verifies it when you request an AI response."
+            : "The code is checked by the server and is kept only in this page's memory.";
+          document.querySelectorAll(".ai-access-status").forEach((status) => {
+            status.textContent = message;
           });
-        } catch {
-          setAssistantStatus({
-            ready: false,
-            message: "Start the local server with node server.js to check for Ollama. On-device catalog and checklist fallbacks remain available."
-          });
-        }
-      }
+          assistantStatus.textContent = aiAccessCode
+            ? "Access code entered. It will be verified when you request an AI response."
+            : "Enter the site access code to use the AI service coach.";
+        });
+      });
 
       function appendChatMessage(role, content, sourceOpportunities = []) {
         const message = document.createElement("div");
@@ -2955,87 +2955,6 @@
         }).slice(0, 5);
       }
 
-      function getChatMatches(question, profile = null) {
-        const text = [
-          question,
-          ...(profile?.interests || []),
-          ...(profile?.days || []),
-          ...(profile?.times || [])
-        ].join(" ").toLocaleLowerCase();
-        const stopWords = new Set([
-          "the", "and", "for", "with", "what", "when", "where", "which", "that", "this", "from",
-          "have", "help", "some", "find", "want", "looking", "like", "about", "can", "could",
-          "would", "should", "volunteer", "volunteering", "opportunity", "opportunities", "service",
-          "role", "roles", "listed", "please", "near", "new", "haven", "my", "me", "i", "am",
-          "are", "to", "on", "in", "at", "of", "a", "an", "is", "it"
-        ]);
-        const terms = new Set((text.match(/[a-z0-9]{3,}/g) || []).filter((term) => !stopWords.has(term)));
-        const interestAliases = [
-          { interest: "education", terms: ["tutor", "tutoring", "reading", "literacy", "teach", "teaching", "youth", "student", "kids", "children", "mentor"] },
-          { interest: "food", terms: ["food", "meal", "meals", "pantry", "hunger", "cook", "cooking", "kitchen", "grocery"] },
-          { interest: "environment", terms: ["environment", "garden", "gardening", "park", "parks", "tree", "trees", "green", "outdoors", "nature"] },
-          { interest: "animals", terms: ["animal", "animals", "pet", "pets", "dog", "dogs", "cat", "cats", "shelter"] },
-          { interest: "arts", terms: ["art", "arts", "craft", "crafts", "music", "creative", "making"] },
-          { interest: "health", terms: ["health", "clinic", "wellness", "medical"] },
-          { interest: "community", terms: ["community", "support", "people", "neighbors", "neighborhood"] }
-        ];
-        const requestedInterests = new Set((profile?.interests || []).map((value) => value.toLocaleLowerCase()));
-        for (const { interest, terms: aliases } of interestAliases) {
-          if (aliases.some((alias) => text.includes(alias))) {
-            requestedInterests.add(interest);
-          }
-        }
-        const matches = opportunities.map((opportunity) => {
-          const searchable = [
-            opportunity.organization,
-            opportunity.title,
-            opportunity.category,
-            opportunity.description,
-            opportunity.schedule,
-            opportunity.commitment,
-            opportunity.location,
-            ...opportunity.interests
-          ].join(" ").toLocaleLowerCase();
-          let score = [...terms].reduce((total, term) => total + (searchable.includes(term) ? 1 : 0), 0);
-          score += opportunity.interests.filter((interest) => requestedInterests.has(interest)).length * 2;
-          const wantedDays = profile?.days || [];
-          if (wantedDays.some((day) => opportunity.days.includes(day))) {
-            score += 1;
-          }
-          const wantedTimes = profile?.times || [];
-          if (wantedTimes.some((time) => opportunity.times.includes(time))) {
-            score += 1;
-          }
-          return { opportunity, score };
-        }).filter(({ score }) => score > 0)
-          .sort((first, second) => second.score - first.score || first.opportunity.organization.localeCompare(second.opportunity.organization));
-        if (matches.length) {
-          return matches.slice(0, 3).map(({ opportunity }) => opportunity);
-        }
-        if (/\b(opportunit|volunteer|service|roles?)\b/i.test(question)) {
-          return opportunities.slice(0, 3);
-        }
-        return [];
-      }
-
-      function makeLocalChatReply(question, profile = null) {
-        const matches = getChatMatches(question, profile);
-        const reflectionQuestion = /\b(reflect|reflection|essay|application|email|experience|learned|learning)\b/i.test(question);
-        const parts = [];
-        if (matches.length) {
-          parts.push(`I searched this site's curated catalog (not live openings). These may be worth checking: ${matches.map(({ organization, title }) => `${organization} — ${title}`).join("; ")}. Confirm schedules, eligibility, and current availability with each organization.`);
-        } else {
-          parts.push("I couldn't confidently match that wording to a listing in this site's curated New Haven catalog. Try a specific interest (such as tutoring, food access, animals, or gardening), or check the organization map and official links.");
-        }
-        if (reflectionQuestion) {
-          parts.push("For reflection, start with your own details: What did you do? Who did it help? What surprised or challenged you? What would you do differently next time?");
-        }
-        if (profile?.interests?.length || profile?.days?.length || profile?.times?.length) {
-          parts.push("I considered only the interests and availability you chose to share for this reply. I did not verify commute or accessibility details.");
-        }
-        return { answer: parts.join("\n\n"), sources: matches };
-      }
-
       function getSharedProfile() {
         return {
           interests: getCheckedValues("interest"),
@@ -3052,6 +2971,15 @@
           assistantFormStatus.textContent = "Enter a question first.";
           return;
         }
+        if (question.length > 2000) {
+          assistantFormStatus.textContent = "Chat messages must be 2,000 characters or fewer.";
+          return;
+        }
+        if (!aiAccessCode) {
+          assistantFormStatus.textContent = "Enter the AI access code before asking the service coach.";
+          document.querySelector("#assistant-access-code").focus();
+          return;
+        }
         const includeContext = document.querySelector("#assistant-include-context").checked;
         const profile = includeContext ? getSharedProfile() : null;
         const serviceLog = includeContext ? journalEntries.slice(-20).map((entry) => ({
@@ -3065,18 +2993,14 @@
         chatHistory.push({ role: "user", content: question });
         assistantQuestion.value = "";
         assistantSubmit.disabled = true;
-        assistantFormStatus.textContent = "Checking local model…";
-        let reply;
+        assistantFormStatus.textContent = "Sending your question to the AI service…";
         try {
-          await checkLocalAI();
-          if (!localAIStatus.ready) {
-            throw new Error("Local model not ready");
-          }
           const response = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             cache: "no-store",
             body: JSON.stringify({
+              accessCode: aiAccessCode,
               message: question,
               history: chatHistory.slice(-7, -1),
               opportunities: opportunities.map(({ organization, title, category, description, schedule, commitment, location, interests }) =>
@@ -3087,19 +3011,16 @@
           });
           const result = await response.json();
           if (!response.ok || typeof result.answer !== "string") {
-            throw new Error(result.error || "The local model could not answer.");
+            throw new Error(result.error || "The AI service could not answer.");
           }
-          reply = { answer: result.answer, sources: findChatSources(result.answer) };
-          assistantFormStatus.textContent = `Answered using the local ${result.model} model. This conversation is only held in this page's memory.`;
-        } catch {
-          reply = makeLocalChatReply(question, profile);
-          assistantFormStatus.textContent = localAIStatus.ready
-            ? "Local AI did not return a response; this is a catalog-based fallback, not an AI answer."
-            : "Showing a catalog-based fallback, not an AI answer. Start node server.js and install Ollama for local AI responses.";
+          appendChatMessage("assistant", result.answer, findChatSources(result.answer));
+          chatHistory.push({ role: "assistant", content: result.answer });
+          assistantFormStatus.textContent = "AI response received. The conversation remains in this page's memory.";
+        } catch (error) {
+          assistantFormStatus.textContent = error.message || "The AI service could not answer. Please try again.";
+        } finally {
+          assistantSubmit.disabled = false;
         }
-        appendChatMessage("assistant", reply.answer, reply.sources);
-        chatHistory.push({ role: "assistant", content: reply.answer });
-        assistantSubmit.disabled = false;
       });
 
       document.querySelectorAll("[data-assistant-prompt]").forEach((button) => {
@@ -3109,7 +3030,6 @@
         });
       });
 
-      document.querySelector("#assistant-check-model").addEventListener("click", checkLocalAI);
       document.querySelector("#assistant-clear-chat").addEventListener("click", () => {
         chatHistory.length = 0;
         const welcome = document.createElement("div");
@@ -3144,7 +3064,7 @@
             return false;
           }
           return true;
-        }).slice(0, 5);
+        }).slice(0, 3);
         console.log("Resume review suggestions dropped:", droppedSuggestions);
         const sourceQuote = suggestions.length === 0 ? findServiceResumeQuote(resumeText) : "";
         const sourceFallback = sourceQuote
@@ -3270,7 +3190,7 @@
           resumeLogItems.replaceChildren();
         }
 
-        const suggestionCards = review.suggestions.slice(0, 5).map((suggestion) => {
+        const suggestionCards = review.suggestions.slice(0, 3).map((suggestion) => {
           const card = document.createElement("article");
           card.className = "resume-suggestion-card";
           const needsMoreDetail = suggestion.example_bullet.startsWith("More detail needed:");
@@ -3341,8 +3261,8 @@
           "Help me think through this feedback on the volunteering/service part of my resume. Ask reflection questions and do not write or rewrite resume text.",
           `Summary: ${currentResumeFeedback.summary}`,
           ...suggestionContext
-        ].filter(Boolean).join("\n\n").slice(0, 2500);
-        assistantFormStatus.textContent = "Resume feedback is in the message box. Review it, then choose Ask the service coach to share it with local Ollama.";
+        ].filter(Boolean).join("\n\n").slice(0, 2000);
+        assistantFormStatus.textContent = "Resume feedback is in the message box. Review it, then choose Ask the service coach to share it with the AI service.";
         window.location.hash = "concierge";
         requestAnimationFrame(() => assistantQuestion.focus());
       });
@@ -3411,7 +3331,7 @@
             const text = extractPageText(content.items);
             characterCount += text.length;
             if (characterCount > MAX_RESUME_TEXT_LENGTH) {
-              throw new Error("The extracted text is longer than 28,000 characters. Choose a shorter or more focused PDF.");
+              throw new Error("The extracted text is longer than 15,000 characters. Choose a shorter or more focused PDF.");
             }
             if (text) {
               pagesText.push(text);
@@ -3467,7 +3387,7 @@
           }
           preparedResumeText = extractedText;
           resumeSubmit.disabled = false;
-          resumeStatus.textContent = "Your text is ready. Click Get feedback to send it to local Ollama.";
+          resumeStatus.textContent = "Your text is ready. Enter the AI access code, then choose Get feedback.";
         } catch (error) {
           console.warn("Resume PDF text extraction failed:", error);
           showResumePasteFallback();
@@ -3490,31 +3410,35 @@
           resumeStatus.textContent = "Paste or enter resume text before requesting feedback.";
           return;
         }
+        if (resumeText.length > MAX_RESUME_TEXT_LENGTH) {
+          resumeStatus.textContent = "Resume text must be 15,000 characters or fewer.";
+          return;
+        }
+        if (!aiAccessCode) {
+          resumeStatus.textContent = "Enter the AI access code before requesting resume feedback.";
+          document.querySelector("#resume-access-code").focus();
+          return;
+        }
         preparedResumeText = resumeText;
         resumeSubmit.disabled = true;
         clearResumeFeedback();
-        resumeStatus.textContent = "Checking the local model…";
+        resumeStatus.textContent = "Sending redacted text to the AI service…";
         try {
-          await checkLocalAI();
-          if (!localAIStatus.ready) {
-            throw new Error("Local Ollama is unavailable. Start it and make sure the configured model is installed, then try again.");
-          }
-          resumeStatus.textContent = "Sending redacted text to local Ollama…";
           const response = await fetch("/api/resume-review", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             cache: "no-store",
-            body: JSON.stringify({ resumeText })
+            body: JSON.stringify({ accessCode: aiAccessCode, resumeText })
           });
           const result = await response.json();
           if (!response.ok || !result.review) {
-            throw new Error(result.error || "The local model could not provide feedback. Please try again.");
+            throw new Error(result.error || "The AI service could not provide feedback. Please try again.");
           }
           const feedback = validateResumeQuotes(result.review, resumeText);
           renderResumeFeedback(feedback, resumeText);
           resumeStatus.textContent = feedback.usedSourceFallback
-            ? "AI suggestions couldn't be matched to your text, so a source-based reflection prompt is shown instead. Resume text was not stored."
-            : "Feedback is ready. Only the edited, redacted text was sent to local Ollama; it was not stored.";
+            ? "AI suggestions couldn't be matched to your text, so a source-based reflection prompt is shown instead. Resume text is not stored by this site."
+            : "Feedback is ready. Only edited, redacted text was sent to the AI service; it is not stored by this site.";
         } catch (error) {
           resumeStatus.textContent = error.message || "Feedback could not be generated. Please try again.";
         } finally {
@@ -3539,7 +3463,6 @@
       }
       window.addEventListener("hashchange", showPage);
       showPage();
-      checkLocalAI();
 
       function openJournalForOpportunity(opportunity) {
         resetJournalForm();

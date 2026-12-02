@@ -92,30 +92,27 @@ journal/hours log is also implemented.
 ### AI volunteer opportunity concierge
 
 **Implemented as Service Coach (`#concierge`).** A student can ask in everyday
-language about listed opportunities or reflect on service experiences. When
-Ollama and the configured `qwen2.5:3b` model are running on the same computer,
-the prompt is sent only to that local model. Chat history stays in page memory;
-profile selections and private service-log entries are excluded unless the
-student explicitly selects the per-reply option. The coach uses only the
-curated catalog and optional shared context, links to official sources, avoids
-claiming live openings, and coaches rather than writing complete essays or
-emails. If local AI is unavailable, an on-device keyword/catalog helper runs
-instead and is labeled as not AI-generated. Start the website with `node
-server.js`; install Ollama and run `ollama pull qwen2.5:3b` for generative
-responses. The local server binds to loopback and does not log or persist
-request bodies.
+language about listed opportunities or reflect on service experiences. The
+service uses a Vercel function and OpenRouter's OpenAI-compatible Responses API.
+Requests require the server-side access code; chat input is limited to 2,000
+characters. Chat history stays in page memory. Profile selections and private
+service-log entries are excluded unless the student explicitly selects the
+per-reply option. The coach uses the curated catalog and optional shared
+context, links to official sources, avoids claiming live openings, and coaches
+rather than writing complete essays or emails. Functions do not log or persist
+request content and request stateless responses (`store: false`).
 
 ### Resume scanner
 
 **Implemented as Volunteer Resume Feedback (`#resume-review`).** Students can
-select a text-based PDF (up to 8 MB, 30 pages, and 28,000 extracted characters).
+select a text-based PDF (up to 8 MB, 30 pages, and 15,000 extracted characters).
 PDF.js extracts text in the browser; detected emails, phone numbers, and street
 addresses are redacted automatically. Extracted text stays in page memory and
-is not shown for manual review; it is sent to local Ollama only after the
-student chooses **Get feedback**. If fewer than 200 characters are extracted,
+is not shown for manual review; it is sent to OpenRouter only after the student
+enters the access code and chooses **Get feedback**. If fewer than 200 characters are extracted,
 the page asks for a text-based PDF or pasted text. The PDF and service log are
 not sent, and resume text/results are not stored. The model returns a brief
-summary and up to five suggestions that quote the submitted text, include
+summary and up to three suggestions that quote the submitted text, include
 reflection questions, and provide example bullets that improve and rephrase the
 quoted lines using facts in the resume. Substantive words are checked against
 the full resume with a small set of explicit verb-form/synonym matches;
@@ -126,8 +123,8 @@ safe substantive example is possible, the page asks for more verified detail
 instead of repeating the quote. Students are asked to verify each example
 before adapting it.
 Strengths remain in the JSON
-response but are not displayed. The server requests Ollama JSON output,
-validates it, and retries once if it is malformed, empty, has no suggestion
+response but are not displayed. The serverless function requests strict JSON
+schema output from the Responses API, validates it, and retries once if it is malformed, empty, has no suggestion
 quote found in the resume, or uses third-person phrasing. A structurally valid
 second response is returned even if its quotes still fail validation. The
 browser validates quotes and logs how many suggestions it drops; if all are

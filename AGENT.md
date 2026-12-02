@@ -16,27 +16,23 @@ based on the student's transportation selection.
 
 The concept is about discovery and fit, not a promise of placement. Volunteer
 openings, age/eligibility requirements, locations, and schedules can change;
-students should confirm them with each organization. There is no account,
-cloud database, or hosted backend. An optional local Node server connects to
-Ollama on the same computer for AI features. Profile choices are not saved;
-opportunity bookmarks and service journal entries are stored locally in the
-current browser.
+students should confirm them with each organization. There is no user account
+or cloud database. AI requests use Vercel serverless functions and OpenRouter's
+OpenAI-compatible Responses API, protected by a server-configured access code.
+Profile choices are not saved; opportunity bookmarks and service journal
+entries are stored locally in the current browser.
 
 ## Prototype status
 
-- [`index.html`](./index.html) is the responsive website; it can be opened
-  directly for its non-AI features or served by [`server.js`](./server.js) for
-  local AI requests.
-- `server.js` binds only to `127.0.0.1:4173`, serves the app, and proxies
-  prompts only to Ollama at `127.0.0.1:11434`; it does not log or persist
-  request bodies. The default required model is `qwen2.5:3b`.
-- Start the app with `node server.js`, then open `http://127.0.0.1:4173`.
-  Install Ollama separately and run `ollama pull qwen2.5:3b` to enable
-  generative responses. With Ollama or the model unavailable, the service coach
-  uses a deterministic catalog helper and the resume scanner uses an on-device
-  checklist; both are labeled as non-AI fallbacks.
-- `node --test server.test.js` runs the focused local API tests. There are no
-  npm dependencies or package install step.
+- [`index.html`](./index.html) is the responsive website.
+- [`api/chat.js`](./api/chat.js) and
+  [`api/resume-review.js`](./api/resume-review.js) are Vercel serverless
+  functions. Shared Responses API prompts, validation, and server-side
+  configuration live in [`lib/openrouter.js`](./lib/openrouter.js).
+- For local AI development, create `.env.local` with `OPENROUTER_API_KEY` and
+  `ACCESS_CODE`, then run `npx vercel dev`. See [`README.md`](./README.md).
+  Server functions never log or persist user request content.
+- `npm test` runs the focused API tests. No local model installation is needed.
 - Students can select interests, days, time windows, and multiple transportation
   options.
 - The result list has 25 listings across 20 organizations, including New
@@ -107,19 +103,18 @@ current browser.
 - **Service Coach:** Uses only the maintained opportunity catalog and,
   optionally, profile selections and service-log entries the student
   explicitly checks to share for that reply. Chat history stays in page memory
-  and is cleared on reload or with the clear button. When local Ollama is
-  ready, prompts go to that same-computer model only. The non-AI fallback uses
-  simple keyword matching and reflection prompts. Neither mode checks live
-  listings or writes complete essays/emails; generated advice is not a
-  confirmed placement.
+  and is sent only with chat requests. Requests require the server-side access
+  code, are limited to 2,000 characters, and call OpenRouter's Responses API
+  with `store: false`. Neither the prompt nor reply is persisted by this site.
+  The coach does not check live listings or write complete essays/emails.
 - **Resume Review:** Accepts text-based PDFs up to 8 MB and 30 pages and
-  extracts at most 28,000 characters in the browser. The browser redacts
+  extracts at most 15,000 characters in the browser. The browser redacts
   detected email addresses, phone numbers, and street addresses. Extracted
-  text stays in page memory and is not shown for manual review; it is sent only
-  after the student chooses **Get feedback**. The PDF and service-log data are
-  never sent. If fewer than 200 characters are extracted, the page offers a
-  paste-text fallback. Local Ollama is the only AI provider; the resume is not
-  stored. The server requests
+  text stays in page memory and is sent only after the student chooses **Get
+  feedback** and enters the access code. The PDF and service-log data are never
+  sent. If fewer than 200 characters are extracted, the page offers a
+  paste-text fallback. Redacted resume text is sent to OpenRouter; this site
+  does not store it. The function requests
   structured JSON, validates the exact response shape, and retries once on
   malformed output, non-second-person wording, or if no suggestion contains a
   resume-matching quote. A structurally valid second response is returned even
@@ -127,7 +122,8 @@ current browser.
   and logs the count. If all suggestions are dropped, the browser may show one
   reflection prompt anchored to an exact service-related excerpt from the
   resume. Resume generation caps output and has an explicit timeout message.
-  The browser displays up to five suggestions.
+  The browser displays up to three suggestions. Requests are limited to
+  15,000 characters.
   The on-device service-log comparison is labeled self-reported. Feedback is
   volunteer-specific and addressed to the student as "you" rather than by
   name. It excludes a separate strengths section, asks students to improve
@@ -136,8 +132,8 @@ current browser.
   preserved. If no grounded example can be produced, the generic fallback is
   not shown as an example; relevant nearby organization/activity details from
   the local service log may be displayed as self-reported context instead.
-  Service-log details remain in the browser and are never sent to Ollama for
-  resume review.
+  Service-log details remain in the browser and are never sent for resume
+  review.
   Example bullets are prompted to improve and rephrase the quoted line.
   The model is asked to add relevant supporting details from elsewhere in the
   resume. Copied, missing, or unsupported examples trigger one retry;
@@ -377,8 +373,8 @@ are included as inquiry leads only, not as confirmed open placements.
   in the browser page only and are not saved. Explicit bookmarks are saved in
   local storage on the current device and can be cleared.
 - The profile match ranking is a transparent rules-based baseline, not an AI
-  model. The separate optional service coach and resume review use local
-  Ollama, or clearly labeled deterministic fallbacks when it is unavailable.
+  model. The Service Coach and Resume Review use the protected serverless AI
+  API described above.
 - Before real-world use, confirm current information with organizations and
   consider consent, safety, accessibility, transportation, and volunteer
   eligibility requirements.
