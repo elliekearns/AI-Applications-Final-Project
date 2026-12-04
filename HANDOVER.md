@@ -35,19 +35,26 @@ HTML documents.
 
 The existing matching, map, bookmarks, service log, and resource pages can be
 opened directly from `index.html`. For AI locally, create `.env.local` with
-`OPENROUTER_API_KEY` and `ACCESS_CODE`, then run `npx vercel dev`. A student can
+`OPENROUTER_API_KEY` and `ACCESS_CODE`, then run `npm run local`. A student can
 select interests, available days, usual time windows, and multiple travel options.
-The page ranks 25 volunteer listings from 20 organizations based on interests
+The page ranks 24 volunteer listings from 19 organizations based on interests
 and published schedule overlap. Each result includes organization details, a
 source link, and travel checks tailored to selected options.
+An expandable directory below the profile lets students browse all
+organizations and their listings without completing the profile.
 
 ## Service Coach and Resume Review
 
-The Service Coach grounds recommendations in the site's curated opportunity
-catalog and links to official organization sources. It responds in short
-conversational prose, does not check live openings, and gives essay/reflection
-feedback instead of writing them. It can provide outreach-email templates with
-fill-in placeholders.
+The Service Coach uses the server-owned catalog in `lib/opportunities.js` and
+links to official organization sources. A second AI request identifies named
+organizations and listing references; the server checks the names against the
+eligible catalog and appends listing schedules, locations, and documented
+source-check dates. This AI-assisted check can miss errors and does not check
+live openings. The hospital's health-system page was checked via a
+search-indexed snapshot because direct access was blocked; its listing is an
+inquiry, not a confirmed placement. It responds in conversational prose,
+gives essay/reflection feedback instead of writing them, and can provide
+outreach-email templates with fill-in placeholders.
 Chat history is held only in page memory. Profile details and service-log
 entries are excluded unless the student selects the per-reply option.
 
@@ -93,7 +100,7 @@ The catalog includes New Haven Reads, DESK, Boys & Girls Clubs of Greater New
 Haven, LEAP, Food4Kids, Loaves & Fishes, Tail To Paw, EMERGE Connecticut,
 United Way of Greater New Haven, My Very Own Blanket, The Connection, Friends
 Center for Children, the Salvation Army New Haven Citadel, BHcare, Yale New
-Haven Hospital, HAVEN Free Clinic, Big Brothers Big Sisters, Urban Resources
+Haven Hospital, HAVEN Free Clinic, Urban Resources
 Initiative, Haven's Harvest, and Elena's Light. Elena's Light's official page
 lists adult ESL tutoring, interpreter, and other skills-based roles; schedules,
 specific requirements, and placement locations need confirmation. The
@@ -119,14 +126,20 @@ address. The map does not locate the student, and role-specific meeting places
 should be confirmed before travel. An internet connection is required for the
 map tiles/library.
 The map page also links to URI's own map of distributed greenspace sites and
-program information for Haven's Harvest and Big Brothers Big Sisters; these
-are not pinned to assumed single locations.
+program information for Haven's Harvest; these are not pinned to assumed single
+locations.
 
 Students can bookmark results, filter the list to saved opportunities, remove
 bookmarks, or clear them all. Bookmarks persist in browser `localStorage` on
 the current device; availability and other profile choices are not saved.
 Published email/phone actions are shown for selected organizations, while
 other cards direct students to official source pages for contact details.
+Official catalog sources were reviewed on December 4, 2026; the hospital page
+was accessible only via an indexed snapshot. DESK's volunteer page gives
+conflicting phone numbers, so its listing uses the published volunteer email.
+Loaves & Fishes directs volunteers to its signup portal, and Haven's Harvest
+describes app registration and orientation in Hamden. Confirm current
+openings and arrangements with the organizations.
 
 The Dwight Hall page links students to official volunteering, member-group,
 event, and interest-form resources and lists published contact information.

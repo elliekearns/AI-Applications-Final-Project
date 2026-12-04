@@ -24,18 +24,19 @@ entries are stored locally in the current browser.
 
 ## Prototype status
 
-- [`index.html`](./index.html) is the responsive website.
+- [`index.html`](./index.html) is the responsive website; the shared catalog
+  lives in [`lib/opportunities.js`](./lib/opportunities.js).
 - [`api/chat.js`](./api/chat.js) and
   [`api/resume-review.js`](./api/resume-review.js) are Vercel serverless
   functions. Shared Responses API prompts, validation, and server-side
   configuration live in [`lib/openrouter.js`](./lib/openrouter.js).
 - For local AI development, create `.env.local` with `OPENROUTER_API_KEY` and
-  `ACCESS_CODE`, then run `npx vercel dev`. See [`README.md`](./README.md).
+  `ACCESS_CODE`, then run `npm run local`. See [`README.md`](./README.md).
   Server functions never log or persist user request content.
 - `npm test` runs the focused API tests. No local model installation is needed.
 - Students can select interests, days, time windows, and multiple transportation
   options.
-- The result list has 25 listings across 20 organizations, including New
+- The result list has 24 listings across 19 organizations, including New
   Haven Reads, DESK, Boys & Girls Clubs of Greater New Haven, LEAP, Food4Kids,
   Loaves & Fishes, Tail To Paw, EMERGE Connecticut, United Way of Greater New
   Haven, BHcare, Yale New Haven Hospital, HAVEN Free Clinic, and other
@@ -43,6 +44,8 @@ entries are stored locally in the current browser.
 - Results are ranked by selected interests and schedule overlap when the
   opportunity publishes a regular schedule. Roles without a known schedule
   remain visible with a reminder to check current shifts.
+- The Volunteer Profile page also has an expandable directory of every
+  organization and its listings, available without completing the profile.
 - Each result includes organization details, a source link, and travel checks
   tailored to all selected transportation options.
 - Students can bookmark any listing; bookmarks persist in this browser using
@@ -77,9 +80,8 @@ entries are stored locally in the current browser.
   explicitly says no formal Yale/Dwight Hall affiliation or partnership has
   been established; the user wants the project to be Yale-affiliated, which
   remains an aspiration to pursue, not a confirmed status.
-- Map page links to URI's official distributed greenspace map, Haven's Harvest
-  service area, and Big Brothers Big Sisters mentor information. These are
-  program links, not fixed-address map pins.
+- Map page links to URI's official distributed greenspace map and Haven's
+  Harvest service area. These are program links, not fixed-address map pins.
 - Catalog additions: Elena's Light has an inquiry listing for adult ESL tutoring,
   interpreters, and skills-based volunteer roles; its official volunteer page
   does not publish schedules, so students should confirm role availability,
@@ -92,10 +94,9 @@ entries are stored locally in the current browser.
   directory as an additional source. The directory includes dated and
   potentially historical postings, so its entries are not represented as
   current catalog opportunities without separate verification.
-- Catalog additions: Big Brothers Big Sisters of Connecticut (local affiliate
-  and availability unverified), Urban Resources Initiative (seasonal
-  greenspace workdays and a Saturday garden role), and Haven's Harvest (food
-  pickup/delivery routes in Greater New Haven).
+- Catalog additions: Urban Resources Initiative (seasonal greenspace workdays
+  and a Saturday garden role), and Haven's Harvest (food pickup/delivery routes
+  in Greater New Haven).
 - The prototype does not verify transit routes, parking, live availability, or
   a student's specific eligibility. It does not collect or save profile
   information; explicitly bookmarked opportunity identifiers and student-
@@ -106,9 +107,13 @@ entries are stored locally in the current browser.
   and is sent only with chat requests. Requests require the server-side access
   code, are limited to 2,000 characters, and call OpenRouter's Responses API
   with `store: false`. Neither the prompt nor reply is persisted by this site.
-  The coach responds conversationally in short prose paragraphs, does not check
-  live listings, and gives essay/reflection feedback rather than writing them.
-  It may draft an outreach-email template with fill-in placeholders.
+  A second AI request identifies named organizations and listing references;
+  the server checks identified names against eligible catalog entries and
+  appends source-checked schedules, locations, dates, and links. Unverified
+  leads are excluded from the coach. This AI-assisted check can miss errors;
+  it does not check live listings. The coach responds conversationally, gives
+  essay/reflection feedback rather than writing them, and may draft an
+  outreach-email template with fill-in placeholders.
 - **Resume Review:** Accepts text-based PDFs up to 8 MB and 30 pages and
   extracts at most 15,000 characters in the browser. The browser redacts
   detected email addresses, phone numbers, and street addresses. Extracted
@@ -246,7 +251,9 @@ are included as inquiry leads only, not as confirmed open placements.
 - **Downtown Evening Soup Kitchen (DESK):** Its volunteer page describes
   meal prep, receiving deliveries, organizing supplies, pantry/dinner service,
   and Drop-in Center roles at multiple Downtown New Haven locations. Shift
-  details vary by opportunity and are listed on its current signup page.
+  details vary by opportunity and are listed on its current signup page. The
+  page contains conflicting phone numbers, so the catalog uses its volunteer
+  email rather than choosing a number.
   Source: <https://deskct.org/volunteer/>
 - **Boys & Girls Clubs of Greater New Haven:** Its volunteer page lists youth
   tutoring, committees, outreach/administrative work, and maintenance
@@ -265,8 +272,10 @@ are included as inquiry leads only, not as confirmed open placements.
   Source: <https://www.jccnh.org/volunteer-center/food4kids-1690920014>
 - **Loaves & Fishes New Haven:** Its site describes food, clothing, hygiene,
   and essential-resource support; its contact page publishes a volunteer
-  email and New Haven address.
-  Source: <https://loavesandfishesnh.com/contact/>
+  email and New Haven address. Its volunteer page directs users to a signup
+  portal for shifts.
+  Sources: <https://loavesandfishesnh.com/contact/> and
+  <https://loavesandfishesnh.com/volunteer/volunteer-sign-up/>
 - **Map coordinates:** Published addresses were geocoded with OpenStreetMap
   Nominatim and displayed over OpenStreetMap tiles via Leaflet. Map data
   attribution is shown in the UI. Coordinates represent the published
@@ -296,14 +305,14 @@ are included as inquiry leads only, not as confirmed open placements.
   Sources: <https://www.theconnectioninc.org/>,
   <https://friendscenterforchildren.org/>, and
   <https://www.salvationarmyusa.org/ct/new-haven/george-street-corps/>
-- **BHcare:** The suggested partnerships page could not be retrieved for
-  independent verification during this update. It is included only as an
+- **BHcare:** Its homepage was checked on December 4, 2026. It is included as an
   inquiry lead; no individual volunteer role, schedule, or New Haven placement
   is claimed.
-  Source: <https://bhcare.org/giving/partnerships/>
-- **Yale New Haven Hospital:** Its volunteer page returned an access error
-  during this update. The listing points to the supplied page but does not
-  claim particular openings, eligibility, or schedules.
+  Source: <https://bhcare.org/>
+- **Yale New Haven Hospital:** The health system volunteer page was checked
+  through a search-indexed snapshot on December 4, 2026; direct access returned
+  an error. The listing is an inquiry and does not claim particular openings,
+  eligibility, or schedules.
   Source: <https://www.ynhhs.org/about/our-community/volunteering>
 - **HAVEN Free Clinic:** Dwight Hall describes HAVEN as a student-run primary
   care clinic serving uninsured adults and training health-professions
@@ -311,11 +320,6 @@ are included as inquiry leads only, not as confirmed open placements.
   eligibility for student-athletes outside health-professions programs; ask
   the clinic about non-clinical roles and eligibility.
   Source: <https://dwighthall.org/haven-free-clinic/>
-- **Big Brothers Big Sisters:** The national site offers a Become a Big
-  mentorship application. A Connecticut chapter site or current New Haven
-  placement was not independently verified; confirm local affiliate,
-  screening, and match availability.
-  Source: <https://www.bbbs.org/become-a-big>
 - **Dwight Hall at Yale:** Its site offers New Haven volunteering, student
   member groups, upcoming events, and an express-interest form. It lists
   dwighthall@yale.edu, (203) 432-2420, and 67 High Street, New Haven, CT 06511.
@@ -332,8 +336,10 @@ are included as inquiry leads only, not as confirmed open placements.
   <https://uri.yale.edu/maps/community-greenspace-sites-map>
 - **Haven's Harvest:** Its home page says volunteers pick up donated food and
   deliver it to receiving organizations across Greater New Haven and other
-  regions. Routes, times, and transportation requirements are not specified.
-  Source: <https://www.havensharvest.org/>
+  regions. Its volunteer page describes app signup, account approval, and
+  orientation in Hamden. Confirm routes and transportation requirements.
+  Sources: <https://www.havensharvest.org/> and
+  <https://www.havensharvest.org/individuals>
 - **Friends Center for Children** was already in the catalog; it remains a
   single inquiry-only listing and has not been duplicated.
 - Scholarship Plus serves New York City students, and the USO page routes

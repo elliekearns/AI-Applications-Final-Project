@@ -2,7 +2,7 @@
   "name": "next-play-new-haven",
   "private": true,
   "scripts": {
-    "local": "npx vercel dev",
+    "local": "node --env-file=.env.local scripts/local.js",
     "test": "node --test test/*.test.js"
   }
 }

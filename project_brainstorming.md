@@ -58,12 +58,11 @@ interest-form resources. A Yale/Dwight Hall affiliation is a goal to pursue,
 not a confirmed partnership; the site must not imply institutional approval
 without permission.
 
-The catalog also includes Big Brothers Big Sisters of Connecticut (local
-affiliate and eligibility need confirmation), Urban Resources Initiative's
-seasonal greenspace events, and Haven's Harvest food-rescue pickup/delivery
+The catalog also includes Urban Resources Initiative's seasonal greenspace
+events and Haven's Harvest food-rescue pickup/delivery
 opportunities. URI's own map is linked for its distributed park sites;
-Haven's Harvest routes and mentor meetings should not be pinned to one fixed
-address without confirmation.
+Haven's Harvest routes should not be pinned to one fixed address without
+confirmation.
 Elena's Light is also included as a New Haven-area inquiry lead for adult ESL
 tutoring, interpreter, and skills-based volunteer roles; its schedule and
 specific placement details should be confirmed with the organization.

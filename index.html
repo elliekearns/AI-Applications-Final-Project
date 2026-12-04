@@ -393,6 +393,36 @@
         padding-bottom: 48px;
       }
 
+      .organization-directory {
+        padding: 25px;
+        margin-bottom: 48px;
+      }
+
+      .organization-directory summary {
+        cursor: pointer;
+        font-weight: 800;
+      }
+
+      .organization-directory > summary {
+        font-size: 19px;
+      }
+
+      .organization-directory > p {
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .directory-organization {
+        margin-top: 12px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+
+      .directory-organization .results-list {
+        margin-top: 14px;
+      }
+
       .panel {
         border: 1px solid rgb(222 232 227 / 95%);
         border-radius: 22px;
@@ -1599,9 +1629,6 @@
             <a class="map-location" href="https://www.havensharvest.org/" target="_blank" rel="noopener noreferrer">
               <span><strong>Haven's Harvest</strong><small>Volunteer food pickups and deliveries span Greater New Haven</small></span><span aria-hidden="true">↗</span>
             </a>
-            <a class="map-location" href="https://www.bbbs.org/become-a-big" target="_blank" rel="noopener noreferrer">
-              <span><strong>Big Brothers Big Sisters</strong><small>Use the national site to find a local mentoring program</small></span><span aria-hidden="true">↗</span>
-            </a>
             <a class="map-location" href="https://groups.som.yale.edu/somserves/ongoing-service-opportunities/" target="_blank" rel="noopener noreferrer">
               <span><strong>Yale SOM Serves opportunity directory</strong><small>Browse local and virtual leads; verify each posting is still active</small></span><span aria-hidden="true">↗</span>
             </a>
@@ -1710,6 +1737,11 @@
             <div class="results-list" id="results-list" aria-live="polite"></div>
           </section>
         </div>
+        <details class="panel organization-directory">
+          <summary>Explore all organizations</summary>
+          <p>Browse every organization and its listed roles without building a profile. Confirm current opportunities and requirements with the organization.</p>
+          <div id="organization-directory"></div>
+        </details>
         </section>
 
         <section class="page-view" id="saved-page" hidden aria-labelledby="saved-page-title">
@@ -1819,7 +1851,7 @@
               <p class="ai-access-status" role="status" aria-live="polite">The code is checked by the server and is kept only in this page's memory.</p>
             </div>
             <div class="journal-notice">
-              The coach sends your question to OpenRouter using an OpenAI model. Your access code is not sent to the model. Recommendations use this site's curated listings, not live openings.
+              The coach sends your question and its reply to OpenRouter using an OpenAI model. Your access code is not sent to the model. Listing details come from this site's curated catalog, not live openings. An AI-assisted check can still miss mistakes; confirm details with the official source.
             </div>
             <div class="assistant-examples" aria-label="Example questions">
               <button class="assistant-example" type="button" data-assistant-prompt="I enjoy tutoring and can volunteer on Saturday mornings. What listed roles might fit?">Find tutoring roles</button>
@@ -1916,404 +1948,12 @@
       src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
       crossorigin="anonymous"
     ></script>
+    <script src="lib/opportunities.js?v=20261204-source-review"></script>
     <script>
-      const opportunities = [
-        {
-          organization: "New Haven Reads",
-          title: "Literacy tutor",
-          category: "Education & youth",
-          interests: ["education"],
-          description: "Provide one-on-one reading instruction to students in grades 1–12. Training and orientation are provided.",
-          schedule: "One hour per week. Sessions are Monday–Friday, 3–7 p.m., or Saturday, 10 a.m.–2 p.m.",
-          days: ["mon", "tue", "wed", "thu", "fri", "sat"],
-          times: ["weekday", "evening", "weekend-morning", "weekend-afternoon"],
-          commitment: "Minimum age 15. One hour weekly, plus a required one-hour training and site orientation.",
-          location: "New Haven; confirm the selected tutoring site's address before planning your trip.",
-          url: "https://newhavenreads.org/volunteer/",
-          sourceLabel: "Check requirements & apply",
-          scheduleKnown: true
-        },
-        {
-          organization: "New Haven Reads",
-          title: "Book Bank volunteer",
-          category: "Education & youth",
-          interests: ["education", "community"],
-          description: "Help accept book donations, sort and shelve books, and fill orders for community organizations.",
-          schedule: "One two-hour shift per week, Monday–Wednesday, 12–4 p.m., or Thursday–Friday, 12–2:30 p.m. Limited opportunities.",
-          days: ["mon", "tue", "wed", "thu", "fri"],
-          times: ["weekday"],
-          commitment: "Minimum age 15. One two-hour shift per week; limited space. On-site orientation is provided.",
-          location: "New Haven Reads; check the current listing for the site address.",
-          url: "https://newhavenreads.org/volunteer/",
-          sourceLabel: "Check requirements & apply",
-          scheduleKnown: true
-        },
-        {
-          organization: "Downtown Evening Soup Kitchen (DESK)",
-          title: "Meal, pantry & drop-in center support",
-          category: "Food access & community",
-          interests: ["food", "community"],
-          description: "Volunteer activities include meal preparation, receiving deliveries, organizing supplies, distributing pantry bags or dinner, and helping at the Drop-in Center.",
-          schedule: "Choose from current shifts on DESK's volunteer page; activities and times vary by opportunity.",
-          days: [],
-          times: [],
-          commitment: "Check the live signup page for available shifts and each role's details.",
-          location: "Multiple Downtown New Haven locations; each signup lists its meeting location.",
-          url: "https://deskct.org/volunteer/",
-          sourceLabel: "View current volunteer shifts",
-          email: "volunteer@deskct.org",
-          phone: "4752388778",
-          scheduleKnown: false
-        },
-        {
-          organization: "Boys & Girls Clubs of Greater New Haven",
-          title: "Tutoring, youth support & club projects",
-          category: "Education & youth",
-          interests: ["education", "community"],
-          description: "Published volunteer examples include weekly homework help or literacy tutoring (as little as one hour per week), committee work, outreach, administrative help, and maintenance projects.",
-          schedule: "The volunteer page does not list shift days or times. Ask the HR team about current needs and placements.",
-          days: [],
-          times: [],
-          commitment: "Individuals are welcome. Confirm the role, screening, and commitment with the organization.",
-          location: "Greater New Haven; ask which club site has a current opening.",
-          url: "https://bgcgnh.org/volunteer/",
-          sourceLabel: "Ask about current volunteer roles",
-          contactUrl: "https://bgcgnh.org/volunteer/",
-          scheduleKnown: false
-        },
-        {
-          organization: "LEAP New Haven",
-          title: "Site or community-center tutor / assistant",
-          category: "Education & youth",
-          interests: ["education", "community"],
-          description: "Support homework help, reading and educational activities, field trips, or after-school and summer programming.",
-          schedule: "The volunteer page describes opportunities throughout the year but does not publish regular shift times.",
-          days: [],
-          times: [],
-          commitment: "Contact LEAP to discuss the role and semester commitment.",
-          location: "LEAP program and community-center sites in New Haven; confirm the specific site.",
-          url: "https://www.leapforkids.org/volunteer-intern",
-          sourceLabel: "View volunteer roles & interest form",
-          email: "mulloa@leapforkids.org",
-          scheduleKnown: false
-        },
-        {
-          organization: "LEAP New Haven",
-          title: "Tutor Leaders-in-Training / Junior Counselors",
-          category: "Education & youth",
-          interests: ["education"],
-          description: "Tutor LEAP's Leaders-in-Training and Junior Counselors in subjects such as math, science, English, languages, or SAT preparation.",
-          schedule: "The role runs during a full semester; specific days and times are not listed.",
-          days: [],
-          times: [],
-          commitment: "At least one hour per week for a full semester (7–14 weeks, depending on semester).",
-          location: "LEAP Community Center, New Haven; confirm the meeting location.",
-          url: "https://www.leapforkids.org/volunteer-intern",
-          sourceLabel: "View volunteer roles & interest form",
-          email: "mulloa@leapforkids.org",
-          scheduleKnown: false
-        },
-        {
-          organization: "LEAP New Haven",
-          title: "Enrichment workshop facilitator",
-          category: "Education, arts & youth",
-          interests: ["education", "arts", "community"],
-          description: "Lead a weekly enrichment activity such as music, dance, arts and crafts, or athletics, based on your interests and skills.",
-          schedule: "The role is described as a weekly afternoon workshop; contact LEAP for current days and openings.",
-          days: [],
-          times: ["weekday"],
-          commitment: "At least one hour per week for a full semester (7–14 weeks, depending on semester).",
-          location: "LEAP program site in New Haven; confirm the specific site.",
-          url: "https://www.leapforkids.org/volunteer-intern",
-          sourceLabel: "View volunteer roles & interest form",
-          email: "mulloa@leapforkids.org",
-          scheduleKnown: false
-        },
-        {
-          organization: "Jewish Family Service of Greater New Haven · Food4Kids",
-          title: "Pack weekend food bags for students",
-          category: "Food access",
-          interests: ["food", "community"],
-          description: "Pack kid-friendly food bags for children who may not have enough food outside school meal programs. The program serves three New Haven schools, including Dr. Reginald Mayo Early Childhood School.",
-          schedule: "Runs during the academic school year. Volunteer dates and shift times are not listed; contact the program.",
-          days: [],
-          times: [],
-          commitment: "Contact the Food4Kids coordinator for current volunteer arrangements.",
-          location: "Jewish Family Service, 1440 Whalley Avenue, New Haven.",
-          url: "https://www.jccnh.org/volunteer-center/food4kids-1690920014",
-          sourceLabel: "View Food4Kids details",
-          email: "mginsberg@jfsnh.org",
-          phone: "2033895599",
-          phoneLabel: "(203) 389-5599 ext. 119",
-          scheduleKnown: false
-        },
-        {
-          organization: "Loaves & Fishes New Haven",
-          title: "Community pantry support",
-          category: "Food access & community",
-          interests: ["food", "community"],
-          description: "Support a community resource providing food, clothing, hygiene items, and essentials to neighbors.",
-          schedule: "Volunteer shifts are not listed online; contact the volunteer team to ask about current needs.",
-          days: [],
-          times: [],
-          commitment: "Ask about current roles and shift commitments.",
-          location: "57 Olive Street, New Haven.",
-          url: "https://loavesandfishesnh.com/contact/",
-          sourceLabel: "Contact volunteer team",
-          email: "volunteer@loavesandfishesnh.com",
-          phone: "2035622691",
-          scheduleKnown: false
-        },
-        {
-          organization: "Tail To Paw Animal Support",
-          title: "Pet-supply drives, events & outreach",
-          category: "Animal welfare",
-          interests: ["animals", "community"],
-          description: "Help with pet food or supply drives, local events, community outreach, social media awareness, online fundraising, or administrative research. The organization supports families keeping their pets; it is not a shelter or rescue with animals to handle.",
-          schedule: "Event dates and other volunteer arrangements vary; contact the organization.",
-          days: [],
-          times: [],
-          commitment: "Choose an activity and confirm details with Tail To Paw.",
-          location: "Greater New Haven; confirm event and activity locations.",
-          url: "https://www.tailtopaw.org/get-involved",
-          sourceLabel: "View ways to get involved",
-          scheduleKnown: false
-        },
-        {
-          organization: "EMERGE Connecticut",
-          title: "Community volunteer or intern",
-          category: "Community support",
-          interests: ["community"],
-          description: "EMERGE welcomes community volunteers and interns supporting its mission to help formerly incarcerated people reintegrate into their families and communities. The interest form asks about skills, interests, experience, and availability.",
-          schedule: "Specific roles and shift times are discussed after submitting an interest form.",
-          days: [],
-          times: [],
-          commitment: "Contact EMERGE to discuss a suitable role and availability.",
-          location: "Connecticut-based organization; confirm the role's New Haven-area location.",
-          url: "https://www.emergect.net/volunteer",
-          sourceLabel: "View volunteer interest form",
-          contactUrl: "https://www.emergect.net/volunteer",
-          scheduleKnown: false
-        },
-        {
-          organization: "United Way of Greater New Haven",
-          title: "Volunteer Bulletin & community projects",
-          category: "Community support",
-          interests: ["community", "food"],
-          description: "Sign up for the Volunteer Bulletin to hear about upcoming community volunteer opportunities and ways to get involved.",
-          schedule: "Projects, locations, and schedules vary; the bulletin shares current opportunities.",
-          days: [],
-          times: [],
-          commitment: "Choose a project from current announcements and confirm its requirements.",
-          location: "Greater New Haven; each opportunity has its own location.",
-          url: "https://www.uwgnh.org/volunteer",
-          sourceLabel: "Explore volunteer updates",
-          email: "kgiffin@uwgnh.org",
-          scheduleKnown: false
-        },
-        {
-          organization: "My Very Own Blanket",
-          title: "Make blankets for children in foster care",
-          category: "Arts & community support",
-          interests: ["arts", "community"],
-          description: "Create handmade quilts or fleece blankets for children and teens in foster care. The organization welcomes volunteers of all ages and community groups.",
-          schedule: "At-home or group activity; event dates vary. Confirm how locally made blankets should be delivered.",
-          days: [],
-          times: [],
-          commitment: "Ask about current materials, blanket instructions, and local delivery arrangements.",
-          location: "Participation may be remote; this organization is not confirmed to have a New Haven site.",
-          url: "https://www.myveryownblanket.org/get-involved.html",
-          sourceLabel: "View blanket volunteer details",
-          scheduleKnown: false
-        },
-        {
-          organization: "The Connection",
-          title: "Ask about local community volunteer roles",
-          category: "Community support",
-          interests: ["community"],
-          description: "The Connection is a Connecticut human-services agency working with individuals and families. Its website does not list a specific New Haven volunteer role, so ask whether there are current local opportunities.",
-          schedule: "No volunteer schedule is published on the linked page.",
-          days: [],
-          times: [],
-          commitment: "Confirm that a volunteer role is available and discuss requirements directly.",
-          location: "Statewide agency; a New Haven-area volunteer location is not confirmed.",
-          url: "https://www.theconnectioninc.org/",
-          sourceLabel: "Explore the organization",
-          scheduleKnown: false
-        },
-        {
-          organization: "Friends Center for Children",
-          title: "Ask about community involvement",
-          category: "Education & youth",
-          interests: ["education", "community"],
-          description: "Friends Center for Children provides early childhood education in New Haven. Its public home page does not describe a volunteer placement; contact the organization to ask whether community volunteer opportunities are available.",
-          schedule: "No volunteer schedule is published on the linked page.",
-          days: [],
-          times: [],
-          commitment: "Confirm whether volunteers are accepted and ask about any screening or safety requirements.",
-          location: "New Haven; confirm the relevant center and visit requirements.",
-          url: "https://friendscenterforchildren.org/",
-          sourceLabel: "Explore the organization",
-          scheduleKnown: false
-        },
-        {
-          organization: "The Salvation Army · New Haven Citadel",
-          title: "Ask about local community-service needs",
-          category: "Community support",
-          interests: ["community", "food"],
-          description: "The New Haven Citadel serves the community. The linked page does not list volunteer roles, so contact the local corps to ask about current service needs.",
-          schedule: "No volunteer schedule is published on the linked page.",
-          days: [],
-          times: [],
-          commitment: "Confirm current opportunities, eligibility, and shift details directly.",
-          location: "New Haven; confirm the program site before traveling.",
-          url: "https://www.salvationarmyusa.org/ct/new-haven/george-street-corps/",
-          sourceLabel: "Explore New Haven Citadel",
-          scheduleKnown: false
-        },
-        {
-          organization: "The Salvation Army · New Haven Citadel",
-          title: "Seasonal Angel Tree holiday giving",
-          category: "Community support",
-          interests: ["community"],
-          description: "Ask whether the New Haven Citadel is running an Angel Tree campaign this holiday season and whether volunteers are needed for local gift collection, sorting, or distribution. The local page does not confirm that the campaign or volunteer shifts are currently available.",
-          schedule: "Seasonal; current dates, activities, and volunteer openings are not published on the linked local page.",
-          days: [],
-          times: [],
-          commitment: "Contact the New Haven Citadel to confirm whether the campaign is operating this season and what volunteer support is needed.",
-          location: "New Haven; confirm the campaign site and any shift location directly with the local corps.",
-          url: "https://www.salvationarmyusa.org/ct/new-haven/george-street-corps/",
-          sourceLabel: "Ask about seasonal local volunteering",
-          scheduleKnown: false
-        },
-        {
-          organization: "BHcare",
-          title: "Ask about community volunteer opportunities",
-          category: "Health & community support",
-          interests: ["health", "community"],
-          description: "BHcare provides behavioral health, prevention, and social services in Connecticut. Its linked partnerships page is not a listing of specific volunteer roles; contact BHcare to ask whether there are current New Haven-area opportunities for individual volunteers.",
-          schedule: "No individual volunteer shift schedule is confirmed on the linked partnerships page.",
-          days: [],
-          times: [],
-          commitment: "Confirm that an individual volunteer role is available, plus any screening or training requirements.",
-          location: "BHcare serves multiple communities; a New Haven-area volunteer location is not confirmed.",
-          url: "https://bhcare.org/giving/partnerships/",
-          sourceLabel: "Explore BHcare partnerships",
-          scheduleKnown: false
-        },
-        {
-          organization: "Yale New Haven Hospital",
-          title: "Hospital volunteer program",
-          category: "Health & community support",
-          interests: ["health", "community"],
-          description: "Yale New Haven Hospital has a volunteer program. The linked volunteer page could not be independently accessed during this update, so role types and current openings are not confirmed here.",
-          schedule: "Current volunteer shifts and placement schedules are not confirmed.",
-          days: [],
-          times: [],
-          commitment: "Ask about current placements, eligibility, onboarding, and any health screening or training requirements.",
-          location: "Yale New Haven Hospital; confirm the specific campus and role location.",
-          url: "https://www.ynhhs.org/about/our-community/volunteering",
-          sourceLabel: "View hospital volunteer information",
-          scheduleKnown: false
-        },
-        {
-          organization: "HAVEN Free Clinic · Dwight Hall",
-          title: "Ask about volunteer eligibility and roles",
-          category: "Health & community support",
-          interests: ["health", "community"],
-          description: "HAVEN is a student-run primary-care clinic that serves uninsured adults in New Haven and trains health-professions students. The public page does not confirm that general community volunteers or non-Yale student-athletes can join clinical teams.",
-          schedule: "No volunteer shifts are published on the linked page.",
-          days: [],
-          times: [],
-          commitment: "Contact HAVEN to confirm whether non-clinical volunteer roles are available and what school affiliation, training, or eligibility is required.",
-          location: "New Haven; confirm the clinic site and any eligibility requirements.",
-          url: "https://dwighthall.org/haven-free-clinic/",
-          sourceLabel: "View HAVEN Free Clinic information",
-          scheduleKnown: false
-        },
-        {
-          organization: "Big Brothers Big Sisters of Connecticut",
-          title: "Community-based youth mentor",
-          category: "Education & youth",
-          interests: ["education", "community"],
-          description: "Big Brothers Big Sisters programs match adult volunteer mentors with young people. The national organization has a Become a Big application; confirm the Connecticut affiliate serving New Haven and its current match openings.",
-          schedule: "Mentoring is an ongoing relationship; local meeting schedule and commitment are set with the Connecticut program.",
-          days: [],
-          times: [],
-          commitment: "Confirm local eligibility, screening, training, and match expectations with the Connecticut affiliate.",
-          location: "No fixed New Haven meeting site; local program and match locations must be confirmed.",
-          url: "https://www.bbbs.org/become-a-big",
-          sourceLabel: "Start with BBBS mentor information",
-          scheduleKnown: false
-        },
-        {
-          organization: "Urban Resources Initiative (URI)",
-          title: "Volunteer at a New Haven greenspace",
-          category: "Environment & community",
-          interests: ["environment", "community"],
-          description: "Join a community greenspace workday at one of URI's New Haven sites. URI directs volunteers to current event signup pages and maintains a map of active greenspace groups.",
-          schedule: "Many Greenspace opportunities are seasonal, with most volunteer opportunities in summer and special workdays in spring and fall. Site schedules vary.",
-          days: [],
-          times: [],
-          commitment: "Check current signup listings and read New Haven Parks Department volunteer guidelines before attending.",
-          location: "Multiple parks and community greenspaces across New Haven; use URI's site map to choose an active group.",
-          url: "https://uri.yale.edu/get-involved/volunteer-voluntariado",
-          sourceLabel: "View volunteer events & signups",
-          contactUrl: "https://uri.yale.edu/maps/community-greenspace-sites-map",
-          scheduleKnown: false
-        },
-        {
-          organization: "Urban Resources Initiative (URI)",
-          title: "Botanical Garden of Healing volunteer",
-          category: "Environment & community",
-          interests: ["environment", "community"],
-          description: "Help maintain the Botanical Garden of Healing Dedicated to Victims of Gun Violence.",
-          schedule: "URI lists volunteer sessions on Saturdays from 10 a.m. to noon during June and July; confirm current dates and signup availability.",
-          days: ["sat"],
-          times: ["weekend-morning"],
-          commitment: "Check the live signup page and read the New Haven Parks Department volunteer guidelines.",
-          location: "Botanical Garden of Healing, New Haven; confirm the exact meeting point in the signup.",
-          url: "https://uri.yale.edu/get-involved",
-          sourceLabel: "View current signup",
-          contactUrl: "https://uri.yale.edu/maps/community-greenspace-sites-map",
-          scheduleKnown: true
-        },
-        {
-          organization: "Haven's Harvest",
-          title: "Food rescue pickup and delivery volunteer",
-          category: "Food access & community",
-          interests: ["food", "community"],
-          description: "Help recover donated food by picking it up from donating sites and delivering it to receiving organizations such as schools, senior centers, clinics, and community groups.",
-          schedule: "Routes and pickup windows vary across the Greater New Haven area; confirm current routes and timing with Haven's Harvest.",
-          days: [],
-          times: [],
-          commitment: "Ask about current volunteer routes, transportation requirements, and onboarding.",
-          location: "Multiple donor and receiving sites throughout Greater New Haven; no single shift location.",
-          url: "https://www.havensharvest.org/",
-          sourceLabel: "Explore Haven's Harvest volunteering",
-          scheduleKnown: false
-        },
-        {
-          organization: "Elena's Light",
-          title: "Adult ESL tutor, interpreter & skills-based volunteer",
-          category: "Education & community support",
-          interests: ["education", "community"],
-          description: "Elena's Light lists tutoring adult English learners, interpreter roles, and other volunteer or internship opportunities. The organization especially welcomes language skills in Farsi/Dari, Pashto, Arabic, or Spanish, and lists teams including advocacy, health education, development, media, and youth programming.",
-          schedule: "The volunteer page does not publish regular shift days or times; ask about current roles and schedules.",
-          days: [],
-          times: [],
-          commitment: "Submit the volunteer interest form and confirm role requirements, onboarding, and time commitment with Elena's Light.",
-          location: "New Haven organization; confirm the role's location and whether it is in person or remote.",
-          url: "https://elenaslight.org/volunteer/",
-          sourceLabel: "View volunteer roles & apply",
-          contactUrl: "https://elenaslight.org/contact/",
-          scheduleKnown: false
-        }
-      ];
-
       const form = document.querySelector("#match-form");
       const errorMessage = document.querySelector("#form-error");
       const resultsList = document.querySelector("#results-list");
+      const organizationDirectory = document.querySelector("#organization-directory");
       const emptyState = document.querySelector("#empty-state");
       const savedResultsList = document.querySelector("#saved-results-list");
       const savedEmptyState = document.querySelector("#saved-empty-state");
@@ -2383,6 +2023,7 @@
         option.value = organization;
         option.textContent = organization;
         journalOrganization.insertBefore(option, otherOrganizationOption);
+
       }
 
       const mappedLocations = [
@@ -2539,8 +2180,11 @@
       }
 
       function updateSavedCount() {
-        savedCount.textContent = String(bookmarkedOpportunities.size);
-        navSavedCount.textContent = String(bookmarkedOpportunities.size);
+        const count = opportunities.filter((opportunity) =>
+          bookmarkedOpportunities.has(getOpportunityId(opportunity))
+        ).length;
+        savedCount.textContent = String(count);
+        navSavedCount.textContent = String(count);
       }
 
       function persistBookmarks() {
@@ -2854,8 +2498,37 @@
           : "Your bookmarked opportunities are kept on this device.";
       }
 
+      function renderOrganizationDirectory() {
+        const names = [...new Set(opportunities.map(({ organization }) => organization))]
+          .sort((a, b) => a.localeCompare(b));
+        organizationDirectory.replaceChildren(...names.map((name) => {
+          const group = document.createElement("details");
+          group.className = "directory-organization";
+          const summary = document.createElement("summary");
+          summary.textContent = name;
+          const listings = document.createElement("div");
+          listings.className = "results-list";
+          listings.append(...opportunities.filter((item) => item.organization === name).map((item) =>
+            createResultCard(item, { interestMatches: 0, scheduleMatches: false, score: 0 }, [])
+          ));
+          group.append(summary, listings);
+          return group;
+        }));
+      }
+
+      function updateDirectoryBookmarks() {
+        organizationDirectory.querySelectorAll(".bookmark-button").forEach((button) => {
+          const saved = bookmarkedOpportunities.has(button.dataset.opportunityId);
+          button.setAttribute("aria-pressed", String(saved));
+          button.textContent = saved ? "Saved" : "Save";
+          const opportunity = opportunities.find((item) => getOpportunityId(item) === button.dataset.opportunityId);
+          button.setAttribute("aria-label", `${saved ? "Remove bookmark for" : "Bookmark"} ${opportunity.title} at ${opportunity.organization}`);
+        });
+      }
+
       updateSavedCount();
       renderSavedResults();
+      renderOrganizationDirectory();
 
       const pageViews = new Map([
         ["home", document.querySelector("#home-page")],
@@ -2925,6 +2598,26 @@
             link.rel = "noopener noreferrer";
             link.textContent = `${opportunity.organization}: ${opportunity.title} (official source)`;
             links.append(link);
+            if (opportunity.contactUrl && opportunity.contactUrl !== opportunity.url) {
+              const resourceLink = document.createElement("a");
+              resourceLink.href = opportunity.contactUrl;
+              resourceLink.target = "_blank";
+              resourceLink.rel = "noopener noreferrer";
+              resourceLink.textContent = `${opportunity.organization}: additional official resource`;
+              links.append(resourceLink);
+            }
+            if (opportunity.email) {
+              const emailLink = document.createElement("a");
+              emailLink.href = `mailto:${opportunity.email}`;
+              emailLink.textContent = `${opportunity.organization}: email ${opportunity.email}`;
+              links.append(emailLink);
+            }
+            if (opportunity.phone) {
+              const phoneLink = document.createElement("a");
+              phoneLink.href = `tel:${opportunity.phone}`;
+              phoneLink.textContent = `${opportunity.organization}: call ${opportunity.phoneLabel || opportunity.phone}`;
+              links.append(phoneLink);
+            }
           }
           assistantTranscript.append(links);
         }
@@ -2935,33 +2628,15 @@
         const contentType = response.headers.get("content-type") || "";
         if (!/\bjson\b/i.test(contentType)) {
           if (response.status === 403) {
-            throw new Error("The AI API request was blocked (HTTP 403). If you're running locally, open the URL from `npx vercel dev`. If deployed, check Vercel's deployment protection settings.");
+            throw new Error("The AI API request was blocked (HTTP 403). If you're running locally, open the URL from `npm run local`. If deployed, check Vercel's deployment protection settings.");
           }
-          throw new Error(`The AI API returned a non-JSON response (HTTP ${response.status}). If you're running locally, start the site with \`npx vercel dev\` so its API functions are available.`);
+          throw new Error(`The AI API returned a non-JSON response (HTTP ${response.status}). If you're running locally, start the site with \`npm run local\` so its API functions are available.`);
         }
         try {
           return await response.json();
         } catch {
           throw new Error("The AI API returned invalid JSON. Please try again; if this keeps happening, check the API deployment.");
         }
-      }
-
-      function findChatSources(answer) {
-        const lowerAnswer = answer.toLocaleLowerCase();
-        const foundOrganizations = new Set();
-        return opportunities.filter((opportunity) => {
-          const organization = opportunity.organization.toLocaleLowerCase();
-          const title = opportunity.title.toLocaleLowerCase();
-          if (!lowerAnswer.includes(organization) && !lowerAnswer.includes(title)) {
-            return false;
-          }
-          const key = `${opportunity.organization}::${opportunity.url}`;
-          if (foundOrganizations.has(key)) {
-            return false;
-          }
-          foundOrganizations.add(key);
-          return true;
-        }).slice(0, 5);
       }
 
       function getSharedProfile() {
@@ -3012,9 +2687,6 @@
               accessCode: aiAccessCode,
               message: question,
               history: chatHistory.slice(-7, -1),
-              opportunities: opportunities.map(({ organization, title, category, description, schedule, commitment, location, interests }) =>
-                ({ organization, title, category, description, schedule, commitment, location, interests })
-              ),
               ...(includeContext ? { profile, serviceLog } : {})
             })
           });
@@ -3022,7 +2694,7 @@
           if (!response.ok || typeof result.answer !== "string") {
             throw new Error(result.error || "The AI service could not answer.");
           }
-          appendChatMessage("assistant", result.answer, findChatSources(result.answer));
+          appendChatMessage("assistant", result.answer, result.sources);
           chatHistory.push({ role: "assistant", content: result.answer });
           assistantFormStatus.textContent = "AI response received. The conversation remains in this page's memory.";
         } catch (error) {
@@ -3435,6 +3107,7 @@
 
       resultsList.addEventListener("click", handleLogExperienceClick);
       savedResultsList.addEventListener("click", handleLogExperienceClick);
+      organizationDirectory.addEventListener("click", handleLogExperienceClick);
 
       journalOrganization.addEventListener("change", updateOtherOrganizationField);
       journalCancel.addEventListener("click", resetJournalForm);
@@ -3526,6 +3199,7 @@
         updateSavedCount();
         renderResults();
         renderSavedResults();
+        updateDirectoryBookmarks();
       });
 
       function handleBookmarkClick(event) {
@@ -3551,10 +3225,12 @@
         updateSavedCount();
         renderResults();
         renderSavedResults();
+        updateDirectoryBookmarks();
       }
 
       resultsList.addEventListener("click", handleBookmarkClick);
       savedResultsList.addEventListener("click", handleBookmarkClick);
+      organizationDirectory.addEventListener("click", handleBookmarkClick);
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
