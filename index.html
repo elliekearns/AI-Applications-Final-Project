@@ -2886,34 +2886,48 @@
 
       function extractPageText(items) {
         const lines = [];
-        let lineItems = [];
+        let line = "";
+        let previousItem = null;
         let previousBaseline = null;
-        let previousHasEOL = false;
         const finishLine = () => {
-          const line = lineItems.join(" ").replace(/\s+/g, " ").trim();
-          if (line) {
-            lines.push(line);
+          const cleanedLine = line.replace(/\s+/g, " ").trim();
+          if (cleanedLine) {
+            lines.push(cleanedLine);
           }
-          lineItems = [];
+          line = "";
+          previousItem = null;
+          previousBaseline = null;
         };
         for (const item of items) {
-          if (typeof item.str !== "string" || !item.str.trim()) {
+          if (typeof item.str !== "string") {
             continue;
           }
           const baseline = Number.isFinite(item.transform?.[5]) ? item.transform[5] : null;
-          if (lineItems.length && (
-            previousHasEOL ||
-            (baseline !== null && previousBaseline !== null && Math.abs(baseline - previousBaseline) > 3)
-          )) {
+          if (line && baseline !== null && previousBaseline !== null &&
+              Math.abs(baseline - previousBaseline) > 3) {
             finishLine();
           }
-          lineItems.push(item.str);
-          previousBaseline = baseline;
-          previousHasEOL = Boolean(item.hasEOL);
+          if (item.str && previousItem && !/\s$/.test(line) && !/^\s/.test(item.str)) {
+            const previousX = previousItem.transform?.[4];
+            const currentX = item.transform?.[4];
+            const fontSize = Math.hypot(previousItem.transform?.[2] || 0, previousItem.transform?.[3] || 0);
+            if (Number.isFinite(previousX) && Number.isFinite(currentX) &&
+                Number.isFinite(previousItem.width) && fontSize > 0) {
+              const gap = currentX - (previousX + previousItem.width);
+              if (gap > fontSize * 0.18) {
+                line += " ";
+              }
+            } else {
+              line += " ";
+            }
+          }
+          line += item.str;
+          if (item.str) {
+            previousItem = item;
+            previousBaseline = baseline;
+          }
           if (item.hasEOL) {
             finishLine();
-            previousBaseline = null;
-            previousHasEOL = false;
           }
         }
         finishLine();
@@ -3014,10 +3028,11 @@
       });
 
       resumeTextInput.addEventListener("input", () => {
-        preparedResumeText = redactResumePersonalInfo(resumeTextInput.value).trim();
-        if (preparedResumeText !== resumeTextInput.value) {
-          resumeTextInput.value = preparedResumeText;
+        const redactedText = redactResumePersonalInfo(resumeTextInput.value);
+        if (redactedText !== resumeTextInput.value) {
+          resumeTextInput.value = redactedText;
         }
+        preparedResumeText = redactedText.trim();
         resumeSubmit.disabled = !preparedResumeText;
       });
 
