@@ -31,6 +31,12 @@ module.exports = async function handler(request, response) {
   }
 
   const serviceLog = validateServiceLog(body.serviceLog);
+  const history = validateHistory(body.history);
+  const messages = [...history, { role: "user", content: message }];
+  const resumeFeedbackPrompt = "Help me think through this feedback on the volunteering/service part of my resume.";
+  const resumeFeedbackContext = messages
+    .filter(({ role, content }) => role === "user" && content.startsWith(resumeFeedbackPrompt))
+    .map(({ content }) => content);
   const profile = body.profile && typeof body.profile === "object"
     ? {
         interests: Array.isArray(body.profile.interests) ? body.profile.interests.filter((item) => typeof item === "string").slice(0, 10) : [],
@@ -45,7 +51,7 @@ module.exports = async function handler(request, response) {
   const context = JSON.stringify({ opportunities: catalog, profile, serviceLog });
   const input = [
     { role: "system", content: CHAT_SYSTEM_PROMPT },
-    ...validateHistory(body.history),
+    ...history,
     {
       role: "user",
       content: `Student question:\n${message}\n\nCurated website facts and explicitly shared personal context (JSON):\n${context}`
@@ -55,7 +61,7 @@ module.exports = async function handler(request, response) {
   try {
     let answer = await requestResponse(input);
     answer = answer.replace(/\*\*([^*\n]+)\*\*/g, "$1");
-    let grounded = await groundChatAnswer(answer);
+    let grounded = await groundChatAnswer(answer, { resumeFeedbackContext });
     const userAskedAboutUnlisted = grounded.unlistedNames?.some((name) => containsName(message, name));
     if (grounded.retryable || (grounded.blocked && !userAskedAboutUnlisted) ||
         (!grounded.blocked && /^[ \t]*(?:[-*•]|\d+[.)])[ \t]+/m.test(answer))) {
@@ -65,7 +71,7 @@ module.exports = async function handler(request, response) {
         { role: "user", content: "Please answer again in short conversational paragraphs, not bullet points or a numbered list. For similar-organization questions, suggest relevant organizations from the catalog using the conversation for context. Use only exact organization names and roles from the catalog; do not mention other organizations, even to say they are unlisted. Do not state or paraphrase any listing's schedule, location, travel details, or current availability. The site will provide these details from its catalog." }
       ]);
       answer = answer.replace(/^[ \t]*(?:[-*•]|\d+[.)])[ \t]+/gm, "").replace(/\*\*([^*\n]+)\*\*/g, "$1");
-      grounded = await groundChatAnswer(answer);
+      grounded = await groundChatAnswer(answer, { resumeFeedbackContext });
     }
     if (grounded.retryable && !grounded.sources.length) {
       sendJson(response, 502, { error: "The AI response couldn't be matched to a listing. Please try again." });

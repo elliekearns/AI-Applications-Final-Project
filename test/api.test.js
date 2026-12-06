@@ -134,6 +134,28 @@ test("chat blocks replies naming an organization absent from the server catalog"
   assert.doesNotMatch(requests[0].body.input.at(-1).content.split("Curated website facts")[1], /Imaginary New Haven Helpers/);
 });
 
+test("chat can discuss an organization named in supplied resume feedback without treating it as a listing", async () => {
+  configureAI();
+  const organization = "Harbor Community Pantry";
+  mockChatResponses(
+    `The feedback is asking you to explain what you did at ${organization} and what you learned.`,
+    { organizations: [organization], listingIndexes: [], containsScheduleOrLocation: false }
+  );
+  const response = makeResponse();
+  await chatHandler(makeRequest({
+    accessCode: "test-access-code",
+    message: [
+      "Help me think through this feedback on the volunteering/service part of my resume.",
+      "Summary: Your resume mentions community service.",
+      `Your line: Volunteer at ${organization}.`,
+      "Feedback: Your line names a service role but does not describe your responsibilities."
+    ].join("\n\n")
+  }), response);
+  assert.equal(response.statusCode, 200);
+  assert.match(response.body.answer, /explain what you did at Harbor Community Pantry/);
+  assert.deepEqual(response.body.sources, []);
+});
+
 test("chat retries a follow-up when an answer uses an unrecognized organization name", async () => {
   configureAI();
   const outputs = [
