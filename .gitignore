@@ -11,6 +11,7 @@ node_modules/
 .env
 .env.*
 *.env
+!.env.example
 
 # Common secret and credential files
 **/*secret*
